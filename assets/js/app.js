@@ -58,6 +58,8 @@
   const cartSubtotal = () => cartItems().reduce((sum, p) => sum + p.price * p.qty, 0);
 
   /* ---------- small shared templates ---------- */
+  const artOf = (p) => `<img class="art-img" src="assets/img/products/${p.id}.jpg" alt="${p.name}" loading="lazy" />`;
+
   const heartBtn = (p) => `
     <button class="card-wish ${state.wishlist.includes(p.id) ? 'active' : ''}"
       data-action="wish" data-id="${p.id}"
@@ -70,7 +72,7 @@
         ${p.oldPrice ? `<span class="card-badge">Save ${money(p.oldPrice - p.price)}</span>` : ''}
         ${heartBtn(p)}
         <a class="card-link" href="#/product/${p.id}" aria-label="View ${p.name}"></a>
-        ${ART[p.art]()}
+        ${artOf(p)}
       </div>
       <div class="card-body">
         <div class="card-brand">${p.brand}</div>
@@ -305,7 +307,7 @@
           <span>${p.name}</span>
         </nav>
         <div class="pdp-grid">
-          <div class="pdp-stage reveal">${ART[p.art]()}</div>
+          <div class="pdp-stage reveal">${artOf(p)}</div>
           <div class="reveal">
             <div class="pdp-brand">${p.brand}</div>
             <h1 class="pdp-title">${p.name}</h1>
@@ -389,7 +391,7 @@
       </div>
       ${items.map((p) => `
         <div class="cart-item">
-          <div class="cart-thumb">${ART[p.art]()}</div>
+          <div class="cart-thumb">${artOf(p)}</div>
           <div>
             <div class="cart-name">${p.name}</div>
             <div class="cart-spec">${p.spec}</div>
@@ -484,7 +486,7 @@
 
   const searchRow = (p) => `
     <a class="search-row" href="#/product/${p.id}" data-action="search-go">
-      <span class="search-row-thumb">${ART[p.art]()}</span>
+      <span class="search-row-thumb">${artOf(p)}</span>
       <span>
         <div class="search-row-name">${p.name}</div>
         <div class="search-row-meta">${p.brand} &middot; ${p.spec}</div>
