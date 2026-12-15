@@ -1,4 +1,4 @@
-/* Sanki Studio - the private dashboard for Lana. */
+/* Sanki Studio - the private store dashboard. */
 (() => {
   'use strict';
   if (!window.SankiAdmin) return;
@@ -118,14 +118,14 @@
     <div class="studio-login">
       <div class="studio-login-card" id="loginCard">
         <div class="sl-mark">S</div>
-        <h1>Welcome back, Love</h1>
+        <h1>Welcome back</h1>
         <p>This is the private studio behind the store.<br />Enter the password to continue.</p>
         <form class="studio-login-form" id="loginForm" autocomplete="off">
           <input type="password" name="password" placeholder="Password" aria-label="Studio password" autofocus />
           <div class="studio-login-err" id="loginErr"></div>
           <button class="btn btn-primary btn-block" type="submit">Enter the studio ${I.arrow}</button>
         </form>
-        <p class="sl-hint">For Lana only &middot; <a href="#/" style="text-decoration:underline">back to the shop</a></p>
+        <p class="sl-hint">Private studio &middot; <a href="#/" style="text-decoration:underline">back to the shop</a></p>
       </div>
     </div>`;
 
@@ -147,7 +147,6 @@
           <div class="studio-brand">
             <span class="sb-word">SANKI</span>
             <span class="sb-sub">STUDIO</span>
-            <span class="sb-for">Made for Lana</span>
           </div>
           <nav class="studio-nav" aria-label="Studio sections">
             ${TABS.map((t) => `<button class="${t.id === tab.id ? 'active' : ''}" data-tab="${t.id}">${t.icon}<span>${t.label}</span></button>`).join('')}
@@ -186,7 +185,7 @@
     const featured = d.products.filter((p) => (p.tags || []).includes('featured')).length;
     const avg = d.products.length ? Math.round(d.products.reduce((s, p) => s + (Number(p.price) || 0), 0) / d.products.length) : 0;
     return `
-      ${note('Everything here is yours. Edits save on this device instantly, and the storefront picks them up the next time it loads.', 'Karibu, Love.')}
+      ${note('Everything here is yours. Edits save on this device instantly, and the storefront picks them up the next time it loads.', 'Welcome back.')}
       <div class="studio-grid">
         <div class="studio-card studio-stat"><span class="num-big">${d.products.length}</span><span class="lbl">Products in the catalogue</span><span class="up">${featured} featured on the home page</span></div>
         <div class="studio-card studio-stat"><span class="num-big">${d.categories.length}</span><span class="lbl">Categories</span><span class="up">${money(avg)} average price</span></div>
@@ -755,9 +754,9 @@
     if (fid === 'loginForm') {
       e.preventDefault();
       const ok = await A.login(form.password.value);
-      if (ok) { renderStudio(); toast('Karibu, Love.'); }
+      if (ok) { renderStudio(); toast('Welcome back.'); }
       else {
-        $('#loginErr').textContent = "That's not it - try again, love.";
+        $('#loginErr').textContent = "That's not it - try again.";
         const card = $('#loginCard');
         card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
         form.password.select();
