@@ -19,22 +19,22 @@
 }
 
 :root {
-  --ink: #0A0A0B;
-  --ink-soft: #17171B;
+  --ink: #0E1830;
+  --ink-soft: #1B2436;
   --paper: #FFFFFF;
-  --mist: #F3F8FE;
-  --mist-2: #E7F0FA;
-  --line: #E3ECF6;
-  --grey: #66707C;
-  --grey-2: #98A2AE;
-  --blue: #1B4DFF;
-  --blue-deep: #0A2E8F;
-  --blue-glow: #4D7CFF;
-  --sky: #79C2FF;
-  --sky-soft: #E9F4FF;
-  --navy: #0B1220;
-  --gold: #C9A24B;
-  --gold-soft: rgba(201, 162, 75, .32);
+  --mist: #F1F8FF;
+  --mist-2: #E3EFFC;
+  --line: #DFEAF7;
+  --grey: #5E6A7A;
+  --grey-2: #93A0B4;
+  --blue: #2B59FF;
+  --blue-deep: #1641C4;
+  --blue-glow: #6FA0FF;
+  --sky: #8FD0FF;
+  --sky-soft: #E2F2FF;
+  --navy: #0B1B3F;
+  --gold: #D0AA55;
+  --gold-soft: rgba(208, 170, 85, .35);
 
   --font-body: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Inter Tight', 'Inter', -apple-system, 'Segoe UI', sans-serif;
@@ -83,8 +83,8 @@ h1, h2, h3, h4, h5, p { margin: 0; }
 
 /* ---------- Announcement ---------- */
 .announce {
-  background: linear-gradient(90deg, var(--sky-soft), #F7FBFF 55%, var(--sky-soft));
-  color: rgba(10, 10, 11, .74);
+  background: linear-gradient(90deg, #D6EDFF, #F0F9FF 55%, #D6EDFF);
+  color: rgba(14, 24, 48, .78);
   font-size: 12.5px;
   letter-spacing: .01em;
   display: flex; align-items: center; justify-content: center; gap: 18px;
@@ -214,14 +214,15 @@ h1, h2, h3, h4, h5, p { margin: 0; }
 /* ---------- Hero ---------- */
 .hero {
   position: relative; overflow: hidden;
-  background: var(--ink); color: #fff;
+  background: linear-gradient(165deg, #10224A 0%, #0A142E 48%, #101F44 100%);
+  color: #fff;
 }
 .hero::before {
   content: ""; position: absolute; inset: 0;
   background:
-    radial-gradient(58% 80% at 78% 40%, rgba(27, 77, 255, .20), transparent 65%),
-    radial-gradient(48% 70% at 12% 0%, rgba(121, 194, 255, .18), transparent 62%),
-    radial-gradient(40% 60% at 8% 100%, rgba(77, 124, 255, .1), transparent 60%);
+    radial-gradient(58% 80% at 78% 40%, rgba(43, 89, 255, .32), transparent 65%),
+    radial-gradient(48% 70% at 12% 0%, rgba(143, 208, 255, .26), transparent 62%),
+    radial-gradient(40% 60% at 8% 100%, rgba(111, 160, 255, .16), transparent 60%);
   pointer-events: none;
 }
 .hero-inner {
@@ -256,7 +257,7 @@ h1, h2, h3, h4, h5, p { margin: 0; }
 .hero-stage { position: relative; height: 430px; }
 .hero-glow {
   position: absolute; inset: 6% 4%;
-  background: radial-gradient(closest-side, rgba(121, 194, 255, .34), transparent 72%);
+  background: radial-gradient(closest-side, rgba(143, 208, 255, .42), transparent 72%);
   filter: blur(6px);
 }
 .hero-slide {
