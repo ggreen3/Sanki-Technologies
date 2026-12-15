@@ -12,6 +12,10 @@
   const byId = (id) => PRODUCTS.find((p) => p.id === id);
   const catById = (id) => CATEGORIES.find((c) => c.id === id);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SITE = window.SankiSite || { content: {} };
+  const C = (key, fallback) => (SITE.content && SITE.content[key]) || fallback;
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const heroLines = (s) => esc(s).split('\n').map((line) => line.trim()).filter(Boolean).join('<br />');
 
   const ICON = {
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -58,7 +62,15 @@
   const cartSubtotal = () => cartItems().reduce((sum, p) => sum + p.price * p.qty, 0);
 
   /* ---------- small shared templates ---------- */
-  const artOf = (p) => `<img class="art-img" src="assets/img/products/${p.id}.jpg" alt="${p.name}" loading="lazy" />`;
+  const artOf = (p) => `<img class="art-img" src="${p.image || `assets/img/products/${p.id}.jpg`}" data-art="${p.art || ''}" alt="${esc(p.name)}" loading="lazy" />`;
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (img.tagName === 'IMG' && img.classList.contains('art-img')) {
+      const svg = window.ART && ART[img.dataset.art] ? ART[img.dataset.art]() : '';
+      if (svg) img.insertAdjacentHTML('beforebegin', svg);
+      img.remove();
+    }
+  }, true);
 
   const heartBtn = (p) => `
     <button class="card-wish ${state.wishlist.includes(p.id) ? 'active' : ''}"
@@ -91,29 +103,32 @@
     <span>${rating.toFixed(1)}</span>`;
 
   /* ---------- views ---------- */
-  const HOME_SLIDES = [
-    { art: 'phone', label: 'iPhone 16', price: 'iPhone 16 &mdash; from KSh 95,000' },
-    { art: 'laptop', label: 'MacBook Pro 14', price: 'MacBook Pro 14&quot; &mdash; from KSh 289,000' },
-  ];
+  const HOME_SLIDES = () => {
+    const featured = PRODUCTS.filter((p) => p.tags.includes('featured')).slice(0, 2);
+    const picks = featured.length ? featured : PRODUCTS.slice(0, 2);
+    return picks.map((p) => ({ art: p.art, label: p.name, price: `${esc(p.name)} &mdash; from ${money(p.price)}` }));
+  };
 
-  const viewHome = () => `
+  const viewHome = () => {
+    const slides = HOME_SLIDES();
+    return `
     <section class="hero">
       <div class="container hero-inner">
         <div class="hero-copy">
-          <span class="eyebrow">Sanki Technologies &middot; Nairobi</span>
-          <h1>Technology,<br />thoughtfully chosen.</h1>
-          <p class="hero-sub">From flagship phones to the laptop that runs your business &mdash; hand-picked, honestly priced, and backed by a warranty you can actually claim.</p>
+          <span class="eyebrow">${C('heroEyebrow', 'Sanki Technologies &middot; Nairobi')}</span>
+          <h1>${heroLines(C('heroTitle', 'Technology,\nthoughtfully chosen.'))}</h1>
+          <p class="hero-sub">${C('heroSub', 'From flagship phones to the laptop that runs your business &mdash; hand-picked, honestly priced, and backed by a warranty you can actually claim.')}</p>
           <div class="hero-ctas">
-            <a class="btn btn-primary" href="#/shop">Explore the collection ${ICON.arrow}</a>
-            <a class="btn btn-ghost-dark" href="#/shop/laptops">Shop laptops</a>
+            <a class="btn btn-primary" href="#/shop">${C('heroCtaPrimary', 'Explore the collection')} ${ICON.arrow}</a>
+            <a class="btn btn-ghost-dark" href="#/shop/laptops">${C('heroCtaSecondary', 'Shop laptops')}</a>
           </div>
-          <p class="hero-price" id="heroPrice">${HOME_SLIDES[0].price}</p>
+          <p class="hero-price" id="heroPrice">${slides[0].price}</p>
         </div>
         <div class="hero-stage" id="heroStage">
           <div class="hero-glow" aria-hidden="true"></div>
-          ${HOME_SLIDES.map((s, i) => `<div class="hero-slide ${i === 0 ? 'active' : ''}" data-slide="${i}" aria-hidden="${i !== 0}">${ART[s.art]()}</div>`).join('')}
+          ${slides.map((s, i) => `<div class="hero-slide ${i === 0 ? 'active' : ''}" data-slide="${i}" aria-hidden="${i !== 0}">${ART[s.art]()}</div>`).join('')}
           <div class="hero-dots" role="tablist" aria-label="Featured products">
-            ${HOME_SLIDES.map((s, i) => `<button class="${i === 0 ? 'active' : ''}" data-action="hero-dot" data-index="${i}" role="tab" aria-selected="${i === 0}" aria-label="Show ${s.label}"></button>`).join('')}
+            ${slides.map((s, i) => `<button class="${i === 0 ? 'active' : ''}" data-action="hero-dot" data-index="${i}" role="tab" aria-selected="${i === 0}" aria-label="Show ${s.label}"></button>`).join('')}
           </div>
         </div>
       </div>
@@ -217,20 +232,7 @@
           <a class="link-more" href="#/">View all posts ${ICON.arrow}</a>
         </div>
         <div class="journal-grid">
-          ${[
-            { i: '01', cat: 'Buying guide', read: '6 min read', title: 'Choosing your next laptop: a Nairobi buyer\'s guide', excerpt: 'Battery, ports, warranty and the one spec sellers hope you ignore.' },
-            { i: '02', cat: 'Payments', read: '4 min read', title: 'M-Pesa at checkout: what to know before you pay', excerpt: 'How to confirm a payment, what to keep as proof, and how refunds work.' },
-            { i: '03', cat: 'First impressions', read: '5 min read', title: 'iPhone 17 Pro Max, two weeks in', excerpt: 'The camera is the headline - but the battery is the story we keep telling.' },
-          ].map((a) => `
-            <a class="journal-card reveal" href="#/">
-              <div class="journal-cover">
-                <span class="journal-index">${a.i}</span>
-                <div><div class="journal-cover-line"></div><div class="journal-cover-label">${a.cat}</div></div>
-              </div>
-              <div class="journal-meta"><span>${a.read}</span><span class="dot"></span><span>Editorial</span></div>
-              <h3 class="journal-title">${a.title}</h3>
-              <p class="journal-excerpt">${a.excerpt}</p>
-            </a>`).join('')}
+          ${(SITE.articles || []).slice(0, 3).map(articleCard).join('')}
         </div>
       </div>
     </section>
@@ -246,6 +248,34 @@
         <p class="news-note">One email a week. Unsubscribe anytime.</p>
       </div>
     </section>`;
+  };
+
+  const articleCard = (a) => `
+    <a class="journal-card reveal" href="#/article/${a.id}">
+      <div class="journal-cover">
+        <span class="journal-index">${a.i}</span>
+        <div><div class="journal-cover-line"></div><div class="journal-cover-label">${a.cat}</div></div>
+      </div>
+      <div class="journal-meta"><span>${a.read}</span><span class="dot"></span><span>Editorial</span></div>
+      <h3 class="journal-title">${a.title}</h3>
+      <p class="journal-excerpt">${a.excerpt}</p>
+    </a>`;
+
+  const viewArticle = (id) => {
+    const a = (SITE.articles || []).find((x) => x.id === id);
+    if (!a) return viewNotFound();
+    const paras = String(a.body || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean)
+      .map((t) => `<p>${esc(t).replace(/\n/g, '<br />')}</p>`).join('');
+    return `
+      <article class="container article">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a><span class="sep">/</span><a href="#/">Notes</a><span class="sep">/</span><span>${a.title}</span></nav>
+        <div class="journal-meta"><span>${a.cat}</span><span class="dot"></span><span>${a.read}</span></div>
+        <h1 class="article-title">${a.title}</h1>
+        <p class="article-lede">${a.excerpt}</p>
+        <div class="article-body">${paras}</div>
+        <p style="margin-top:40px"><a class="link-more" href="#/shop">Browse the collection ${ICON.arrow}</a></p>
+      </article>`;
+  };
 
   const featuredProducts = (tab) => {
     let list;
@@ -496,7 +526,8 @@
 
   /* ---------- hero ---------- */
   const setHero = (i) => {
-    state.heroIndex = i % HOME_SLIDES.length;
+    const slides = HOME_SLIDES();
+    state.heroIndex = i % slides.length;
     $$('.hero-slide').forEach((el, idx) => {
       const on = idx === state.heroIndex;
       el.classList.toggle('active', on);
@@ -507,7 +538,7 @@
       el.setAttribute('aria-selected', String(idx === state.heroIndex));
     });
     const price = $('#heroPrice');
-    if (price) price.innerHTML = HOME_SLIDES[state.heroIndex].price;
+    if (price) price.innerHTML = slides[state.heroIndex].price;
   };
   const startHero = () => {
     clearInterval(state.heroTimer);
@@ -584,6 +615,7 @@
     else if (name === 'shop') { html = viewShop(param); title = `${param ? catById(param)?.name ?? 'Shop' : 'All products'} — Sanki Technologies`; }
     else if (name === 'product') { html = viewProduct(param); title = `${byId(param)?.name ?? 'Product'} — Sanki Technologies`; }
     else if (name === 'wishlist') { html = viewWishlist(); title = 'Wishlist — Sanki Technologies'; }
+    else if (name === 'article') { html = viewArticle(param); title = `${(SITE.articles || []).find((a) => a.id === param)?.title ?? 'Notes'} \u2014 Sanki Technologies`; }
     else html = viewNotFound();
     app.innerHTML = `<div class="view-enter">${html}</div>`;
     document.title = title;

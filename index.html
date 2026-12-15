@@ -10,13 +10,14 @@
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/admin.css" />
 </head>
 <body>
 
   <a class="skip-link" href="#app">Skip to content</a>
 
   <div class="announce">
-    <p>Complimentary delivery in Nairobi on orders above KSh&nbsp;25,000</p>
+    <p data-content="announceText">Complimentary delivery in Nairobi on orders above KSh&nbsp;25,000</p>
     <span class="announce-sep" aria-hidden="true"></span>
     <p class="announce-alt">Genuine stock &middot; Manufacturer warranty &middot; M-Pesa accepted</p>
   </div>
@@ -24,8 +25,8 @@
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <a class="brand" href="#/" aria-label="Sanki Technologies home">
-        <span class="brand-word">SANKI</span>
-        <span class="brand-sub">TECHNOLOGIES</span>
+        <span class="brand-word" data-content="brandWord">SANKI</span>
+        <span class="brand-sub" data-content="brandSub">TECHNOLOGIES</span>
       </a>
 
       <nav class="main-nav" aria-label="Primary">
@@ -62,8 +63,8 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a class="brand brand-dark" href="#/">
-          <span class="brand-word">SANKI</span>
-          <span class="brand-sub">TECHNOLOGIES</span>
+          <span class="brand-word" data-content="brandWord">SANKI</span>
+          <span class="brand-sub" data-content="brandSub">TECHNOLOGIES</span>
         </a>
         <p>Thoughtfully chosen technology for work, creativity and everyday life &mdash; backed by people you can actually reach.</p>
         <div class="footer-pay" aria-label="Accepted payments">
@@ -88,10 +89,10 @@
       </nav>
       <div class="footer-col footer-contact">
         <h4>Visit us</h4>
-        <p>Moi Avenue, Bazaar Building M1<br />Nairobi, Kenya</p>
-        <p><a href="tel:+254700000000">+254 700 000 000</a><br />
-        <a href="mailto:hello@sankitechnologies.co.ke">hello@sankitechnologies.co.ke</a></p>
-        <p class="footer-hours">Mon&ndash;Sat, 9:00&ndash;18:00 EAT</p>
+        <p data-content="address">Moi Avenue, Bazaar Building M1<br />Nairobi, Kenya</p>
+        <p><a href="tel:+254700000000" data-content="phone">+254 700 000 000</a><br />
+        <a href="mailto:hello@sankitechnologies.co.ke" data-content="email">hello@sankitechnologies.co.ke</a></p>
+        <p class="footer-hours" data-content="hours">Mon&ndash;Sat, 9:00&ndash;18:00 EAT</p>
       </div>
     </div>
     <div class="container footer-legal">
@@ -141,8 +142,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="assets/js/store-config.js"></script>
+  <script src="assets/js/admin/api.js"></script>
   <script src="assets/js/art.js"></script>
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/site.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/admin/admin.js"></script>
 </body>
 </html>

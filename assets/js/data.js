@@ -1,4 +1,4 @@
-const CATEGORIES = [
+window.CATEGORIES = [
   { id: 'laptops', name: 'Laptops', tagline: 'Work from anywhere', art: 'laptop' },
   { id: 'phones', name: 'Smartphones', tagline: 'Flagships, honestly priced', art: 'phone' },
   { id: 'tablets', name: 'Tablets', tagline: 'Create on the move', art: 'tablet' },
@@ -10,7 +10,7 @@ const CATEGORIES = [
   { id: 'printers', name: 'Printers & Scanners', tagline: 'Print with precision', art: 'printer' },
 ];
 
-const PRODUCTS = [
+window.PRODUCTS = [
   {
     id: 'mbp14', name: 'MacBook Pro 14″', brand: 'Apple', category: 'laptops',
     price: 289000, oldPrice: 319000, art: 'laptop', rating: 4.9, reviews: 38,

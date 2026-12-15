@@ -36,6 +36,10 @@
   --gold: #D0AA55;
   --gold-soft: rgba(208, 170, 85, .35);
 
+  --hero-from: #10224A;
+  --hero-mid: #0A142E;
+  --hero-to: #101F44;
+
   --font-body: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Inter Tight', 'Inter', -apple-system, 'Segoe UI', sans-serif;
 
@@ -214,7 +218,7 @@ h1, h2, h3, h4, h5, p { margin: 0; }
 /* ---------- Hero ---------- */
 .hero {
   position: relative; overflow: hidden;
-  background: linear-gradient(165deg, #10224A 0%, #0A142E 48%, #101F44 100%);
+  background: linear-gradient(165deg, var(--hero-from) 0%, var(--hero-mid) 48%, var(--hero-to) 100%);
   color: #fff;
 }
 .hero::before {
@@ -843,6 +847,24 @@ h1, h2, h3, h4, h5, p { margin: 0; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- Motion setting (Studio) ---------- */
+html[data-motion="calm"] *, html[data-motion="calm"] *::before, html[data-motion="calm"] *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+html[data-motion="calm"] .reveal { opacity: 1; transform: none; }
+html[data-motion="lively"] .reveal { transition-duration: .5s; }
+html[data-motion="lively"] .product-card:hover { transform: translateY(-4px); }
+
+/* ---------- Editorial article ---------- */
+.article { max-width: 760px; padding: 54px 0 96px; }
+.article .breadcrumb { margin-bottom: 26px; }
+.article-title {
+  margin-top: 14px;
+  font-family: var(--font-display); font-weight: 600;
+  font-size: clamp(30px, 4.4vw, 44px); letter-spacing: -.025em; line-height: 1.08;
+}
+.article-lede { margin-top: 16px; font-size: 17px; line-height: 1.65; color: var(--grey); }
+.article-body { margin-top: 28px; }
+.article-body p { font-size: 16px; line-height: 1.75; color: var(--ink-soft); margin-bottom: 18px; }
 
 /* ---------- Misc ---------- */
 [hidden] { display: none !important; }
