@@ -35,8 +35,8 @@ window.SankiStoreConfig = {
     heroCtaPrimary: 'Explore the collection',
     heroCtaSecondary: 'Shop laptops',
     address: 'Moi Avenue, Bazaar Building M1<br />Nairobi, Kenya',
-    phone: '+254 700 000 000',
-    email: 'hello@sankitechnologies.co.ke',
+    phone: '+254 793 527 757',
+    email: 'sandrakarithi@gmail.com',
     hours: 'Mon\u2013Sat, 9:00\u201318:00 EAT'
   },
   articles: [
