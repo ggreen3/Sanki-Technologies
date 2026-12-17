@@ -3,17 +3,30 @@
   'use strict';
 
   const DEFAULTS = window.SankiStoreConfig || {};
+  const PUBLISHED = window.SankiPublishedData || null;
   const saved = window.SankiAdmin ? window.SankiAdmin.loadData() : null;
 
+  /* published data (shared by every visitor) is the base; this device's own edits sit on top */
+  const pick = (key) => {
+    const r = PUBLISHED && PUBLISHED[key];
+    const s = saved && saved[key];
+    if (s == null) return r;
+    if (r == null) return s;
+    if (Array.isArray(s) || Array.isArray(r)) return s;
+    if (typeof s === 'object' && typeof r === 'object') return { ...r, ...s };
+    return s;
+  };
+
   /* ---------- products & categories ---------- */
-  const categories = (saved && saved.categories) || (typeof CATEGORIES !== 'undefined' ? CATEGORIES : []);
-  const products = (saved && saved.products) || (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []);
+  const categories = pick('categories') || (typeof CATEGORIES !== 'undefined' ? CATEGORIES : []);
+  const products = pick('products') || (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []);
   window.CATEGORIES = categories;
   window.PRODUCTS = products;
 
   /* ---------- theme ---------- */
   const THEME_KEY = 'sanki-theme-v1';
   let theme = DEFAULTS.theme || {};
+  if (PUBLISHED && PUBLISHED.theme) theme = { ...theme, ...PUBLISHED.theme, colors: { ...theme.colors, ...PUBLISHED.theme.colors }, fonts: { ...theme.fonts, ...PUBLISHED.theme.fonts } };
   try {
     const stored = JSON.parse(localStorage.getItem(THEME_KEY) || 'null');
     if (stored) theme = { ...theme, ...stored, colors: { ...theme.colors, ...stored.colors }, fonts: { ...theme.fonts, ...stored.fonts } };
@@ -52,8 +65,9 @@
   window.SankiTheme = { get: () => theme, apply: applyTheme, save: (t) => { theme = t; localStorage.setItem(THEME_KEY, JSON.stringify(t)); applyTheme(t); } };
 
   /* ---------- content ---------- */
-  const content = { ...(DEFAULTS.content || {}), ...((saved && saved.content) || {}) };
-  window.SankiSite = { content, articles: (saved && saved.articles) || DEFAULTS.articles || [] };
+  const content = { ...(DEFAULTS.content || {}), ...((PUBLISHED && PUBLISHED.content) || {}), ...((saved && saved.content) || {}) };
+  const articles = pick('articles') || DEFAULTS.articles || [];
+  window.SankiSite = { content, articles };
   document.querySelectorAll('[data-content]').forEach((el) => {
     const value = content[el.dataset.content];
     if (value == null) return;

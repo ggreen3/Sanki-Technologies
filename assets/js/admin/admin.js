@@ -205,8 +205,8 @@
         </div>
         <div class="studio-card">
           <h3>How saving works</h3>
-          <p>Your changes are kept in this browser, which is why the studio works from anywhere without a server behind it.</p>
-          <p style="margin-top:10px">When you are happy with a big change, open <strong>Settings</strong> and download a backup &mdash; that file is the full store, safe to keep.</p>
+          <p>Your changes are kept in this browser first. When you are happy with them, open <strong>Settings</strong> and press <strong>Publish</strong> - that updates the live site for every visitor and every device.</p>
+          <p style="margin-top:10px">A backup file in Settings holds the whole store, safe to keep.</p>
         </div>
       </div>`;
   };
@@ -523,8 +523,26 @@
   /* ---------- settings ---------- */
   const viewSettings = () => {
     const mins = ensureDraft().settings.sessionMinutes || 45;
+    const pub = A.publishSettings();
+    const last = pub.lastAt ? new Date(pub.lastAt).toLocaleString() : null;
     return `
-      ${note('Change your password whenever you like. The backup file contains everything - keep it somewhere safe, like a private note.', 'Your keys, your studio.')}
+      ${note('Changes are saved on this device. Publish sends them to the live site so every visitor and every device sees them.', 'One store, everywhere.')}
+      <div class="studio-panel">
+        <div class="studio-panel-head"><div><h2>Publish to the live site</h2><p>Updates the deployed store for everyone</p></div></div>
+        <div class="settings-body">
+          <p style="font-size:13px;color:var(--grey);line-height:1.6">Publishing pushes your current products, colours, words and posts to the site's repository, which redeploys automatically. It usually takes about a minute to appear.</p>
+          <div class="field-row">
+            <div class="field"><label for="pub-repo">Repository</label><input id="pub-repo" value="${esc(pub.repo || 'ggreen3/Sanki-Technologies')}" placeholder="owner/name" /></div>
+            <div class="field"><label for="pub-branch">Branch</label><input id="pub-branch" value="${esc(pub.branch || 'main')}" placeholder="main" /></div>
+          </div>
+          <div class="field"><label for="pub-token">GitHub token <span class="hint">(needs Contents write access to this repository - kept on this device only)</span></label><input id="pub-token" type="password" value="${esc(pub.token || '')}" autocomplete="off" placeholder="github_pat_..." /></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="btn btn-primary" data-action="publish">${I.upload} Publish now</button>
+            <button class="btn btn-ghost" data-action="pull-live">${I.download} Refresh from live site</button>
+            <span id="pubStatus" style="font-size:12px;color:var(--grey)">${last ? 'Last published ' + esc(last) : 'Not published from this device yet.'}</span>
+          </div>
+        </div>
+      </div>
       <div class="settings-grid">
         <div class="studio-panel">
           <div class="studio-panel-head"><div><h2>Password</h2><p>Used at the studio door</p></div></div>
@@ -731,6 +749,43 @@
       applyThemeDraft(); renderStudio(); return;
     }
     if (action === 'keep-theme') { applyThemeDraft(); toast('This look is kept.'); return; }
+    if (action === 'publish') {
+      const token = ($('#pub-token') || {}).value ? $('#pub-token').value.trim() : '';
+      const repo = $('#pub-repo') ? $('#pub-repo').value.trim() : 'ggreen3/Sanki-Technologies';
+      const branch = ($('#pub-branch') && $('#pub-branch').value.trim()) || 'main';
+      if (!token) return toast('Add a GitHub token first.');
+      A.savePublishSettings({ token, repo, branch });
+      const d = ensureDraft();
+      const payload = { products: d.products, categories: d.categories, content: d.content, articles: d.articles, theme: d.theme, publishedAt: Date.now() };
+      const status = $('#pubStatus');
+      if (status) status.textContent = 'Publishing\u2026';
+      A.publishGitHub({ token, repo, branch, data: payload })
+        .then((sha) => {
+          toast('Published - the live site updates in about a minute.');
+          if (status) status.textContent = 'Published as ' + sha.slice(0, 7) + ' - live in about a minute.';
+        })
+        .catch((err) => {
+          toast('Could not publish: ' + err.message);
+          if (status) status.textContent = 'Publish failed: ' + err.message;
+        });
+      return;
+    }
+    if (action === 'pull-live') {
+      const published = window.SankiPublishedData;
+      if (!published) return toast('Nothing has been published yet.');
+      if (!confirm('Replace this device\u2019s edits with the live store? Unpublished changes here will be lost.')) return;
+      const data = A.loadData() || A.emptyData();
+      if (published.products) data.products = published.products;
+      if (published.categories) data.categories = published.categories;
+      data.content = published.content || {};
+      data.articles = published.articles || [];
+      data.theme = published.theme || null;
+      A.saveData(data);
+      if (published.theme && window.SankiTheme) window.SankiTheme.save(published.theme);
+      draft = null;
+      location.reload();
+      return;
+    }
     if (action === 'export') {
       const data = A.loadData();
       const out = data || { products: window.PRODUCTS, categories: window.CATEGORIES, content: def.content, articles: def.articles, theme: def.theme, settings: def.settings };
@@ -795,6 +850,10 @@
 
   root.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.id === 'pub-token' || el.id === 'pub-repo' || el.id === 'pub-branch') {
+      A.savePublishSettings({ token: $('#pub-token').value.trim(), repo: $('#pub-repo').value.trim(), branch: $('#pub-branch').value.trim() });
+      return;
+    }
     if (el.id === 'imgFile' && el.files) return readImageInto(el.files[0]);
     if (el.id === 'importFile' && el.files && el.files[0]) {
       A.readFile(el.files[0]).then((text) => {

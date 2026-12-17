@@ -68,8 +68,7 @@
     saveData(data);
   };
 
-  const download = (filename, text) => {
-    const blob = new Blob([text], { type: 'application/json' });
+  const download = (filename, text) => {    const blob = new Blob([text], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -106,10 +105,64 @@
     r.readAsDataURL(file);
   });
 
+  /* ---------- publish to the live site (via the GitHub repo Vercel deploys) ---------- */
+  const PUBLISH_KEY = 'sanki-publish-v1';
+  const publishSettings = () => {
+    try { return JSON.parse(localStorage.getItem(PUBLISH_KEY)) || {}; } catch { return {}; }
+  };
+  const savePublishSettings = (next) => {
+    localStorage.setItem(PUBLISH_KEY, JSON.stringify({ ...publishSettings(), ...next }));
+  };
+
+  const gh = async (token, url, opts = {}) => {
+    const res = await fetch(url, {
+      ...opts,
+      headers: {
+        Authorization: 'Bearer ' + token,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+        ...(opts.headers || {}),
+      },
+    });
+    if (!res.ok) {
+      let msg = 'GitHub said ' + res.status;
+      try { const j = await res.json(); if (j.message) msg = j.message; } catch { /* ignore */ }
+      throw new Error(msg);
+    }
+    return res.json();
+  };
+
+  const publishGitHub = async ({ token, repo = 'ggreen3/Sanki-Technologies', branch = 'main', data }) => {
+    if (!token) throw new Error('Add a GitHub token first.');
+    const [owner, name] = repo.split('/').map((s) => s.trim());
+    if (!owner || !name) throw new Error('The repository should look like owner/name.');
+    const base = `https://api.github.com/repos/${owner}/${name}`;
+    const path = 'assets/js/store-data.js';
+    const content = '/* Sanki - published store data. Written by Sanki Studio (Settings > Publish). Do not edit by hand. */\n' +
+      'window.SankiPublishedData = ' + JSON.stringify(data, null, 2) + ';\n';
+
+    const ref = await gh(token, `${base}/git/ref/heads/${branch}`);
+    const parentSha = ref.object.sha;
+    const parent = await gh(token, `${base}/git/commits/${parentSha}`);
+    const blob = await gh(token, `${base}/git/blobs`, { method: 'POST', body: JSON.stringify({ content, encoding: 'utf-8' }) });
+    const tree = await gh(token, `${base}/git/trees`, {
+      method: 'POST',
+      body: JSON.stringify({ base_tree: parent.tree.sha, tree: [{ path, mode: '100644', type: 'blob', sha: blob.sha }] }),
+    });
+    const commit = await gh(token, `${base}/git/commits`, {
+      method: 'POST',
+      body: JSON.stringify({ message: 'Publish store update from Sanki Studio', tree: tree.sha, parents: [parentSha] }),
+    });
+    await gh(token, `${base}/git/refs/heads/${branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+    savePublishSettings({ lastSha: commit.sha, lastAt: Date.now() });
+    return commit.sha;
+  };
+
   window.SankiAdmin = {
     DATA_KEY, SESSION_KEY,
     loadData, saveData, clearData, emptyData,
     settings, isAuthed, startSession, endSession, login, setPassword, setSessionMinutes,
     sha256, download, readFile, readImage,
+    publishSettings, savePublishSettings, publishGitHub,
   };
 })();
