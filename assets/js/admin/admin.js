@@ -585,7 +585,7 @@
         <div class="studio-panel-head"><div><h2>Publish</h2><p>Send your changes to the live store</p></div></div>
         <div class="settings-body">
           <p style="font-size:13px;color:var(--grey);line-height:1.6">Pressing Publish sends your products, colours, words and posts to the live site. It appears for everyone in about a minute.</p>
-          <div class="field"><label for="pub-token">Publish key <span class="hint">(paste it once - ask George if you don't have it)</span></label><input id="pub-token" type="password" value="${esc(pub.token || '')}" autocomplete="off" placeholder="Your publish key" /></div>
+          <div class="field"><label for="pub-token">Publish key <span class="hint">(paste it once - ask Green if you don't have it)</span></label><input id="pub-token" type="password" value="${esc(pub.token || '')}" autocomplete="off" placeholder="Your publish key" /></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <button class="btn btn-primary" data-action="publish">${I.upload} Publish now</button>
             <button class="btn btn-ghost" data-action="pull-live">${I.download} Use the live version</button>
