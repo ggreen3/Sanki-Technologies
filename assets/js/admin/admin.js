@@ -454,36 +454,37 @@
         </div>
       </div>
       <div class="studio-panel">
-        <div class="studio-panel-head"><div><h2>Live preview</h2><p>A miniature of the storefront</p></div><button class="btn btn-primary" data-action="keep-theme">${I.check} Keep this look</button></div>
-        <div class="appearance-preview" id="themePreview">${miniStore(t)}</div>
+        <div class="studio-panel-head"><div><h2>Live preview</h2><p>The real storefront, updating as you change things</p></div><button class="btn btn-primary" data-action="keep-theme">${I.check} Keep this look</button></div>
+        <div class="live-preview">
+          <div class="live-preview-stage">
+            <div class="live-preview-window" id="liveWindow">
+              <iframe id="liveFrame" src="index.html#/" title="Live preview of the store" tabindex="-1"></iframe>
+            </div>
+          </div>
+          <div class="live-preview-foot">
+            <span><span class="live-dot"></span> Live &mdash; updates as you edit</span>
+            <button class="studio-mini-btn" data-action="refresh-preview" title="Reload the preview" aria-label="Reload the preview">${I.sparkle}</button>
+          </div>
+        </div>
       </div>`;
   };
 
-  const miniStore = (t) => {
-    const c = t.colors || {};
-    const fontBody = t.fonts?.body || 'Inter';
-    const fontDisplay = t.fonts?.display || 'Inter Tight';
-    return `
-      <div class="mini-store" style="font-family:'${esc(fontBody)}', sans-serif; background:${esc(c.paper)}; color:${esc(c.ink)}">
-        <div class="mini-store-bar" style="background:${esc(c.mist)}; color:${esc(c.grey)}"><span>SANKI</span><span>Cart &middot; 2</span></div>
-        <div class="mini-store-hero" style="background:linear-gradient(165deg, ${esc(c.heroFrom)}, ${esc(c.heroMid)} 55%, ${esc(c.heroTo)}); color:#fff">
-          <h4 style="font-family:'${esc(fontDisplay)}', sans-serif">Technology,<br />thoughtfully chosen.</h4>
-          <p>Hand-picked, honestly priced, backed by a warranty you can claim.</p>
-          <span class="mini-store-cta" style="background:${esc(c.blue)}; color:#fff">Explore the collection</span>
-        </div>
-        <div class="mini-store-row">
-          ${[0, 1, 2].map((i) => `
-            <div class="mini-store-card" style="border-radius:${Math.max(4, (t.radius ?? 20) / 2)}px">
-              <div class="msc-img" style="background:${esc(c.mist)}; display:grid; place-items:center">
-                <span style="width:18px;height:12px;border-radius:2px;border:1.5px solid ${esc(c.grey)}"></span>
-              </div>
-              <div class="msc-line" style="background:${esc(c.ink)}; opacity:.75"></div>
-              <div class="msc-line short" style="background:${esc(c.grey)}"></div>
-              <div class="msc-line short" style="background:${esc(c.blue)}; width:38%"></div>
-            </div>`).join('')}
-        </div>
-        <div style="padding:0 14px 14px"><span style="display:inline-block;padding:5px 10px;border-radius:999px;background:${esc(c.gold)};color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.06em">FEATURED</span></div>
-      </div>`;
+  /* the preview is the actual store, scaled down and kept in sync */
+  const syncPreview = () => {
+    const frame = $('#liveFrame');
+    if (!frame || !frame.contentWindow) return;
+    try {
+      const win = frame.contentWindow;
+      if (win.SankiTheme) win.SankiTheme.apply(draft.theme);
+    } catch { /* frame not ready yet */ }
+  };
+  const fitPreview = () => {
+    const wrap = $('#liveWindow');
+    const frame = $('#liveFrame');
+    if (!wrap || !frame) return;
+    const k = Math.max(0.1, wrap.clientWidth / 1180);
+    frame.style.transform = `scale(${k})`;
+    wrap.style.height = Math.round(860 * k) + 'px';
   };
 
   /* ---------- content ---------- */
@@ -579,19 +580,15 @@
     const pub = A.publishSettings();
     const last = pub.lastAt ? new Date(pub.lastAt).toLocaleString() : null;
     return `
-      ${note('Changes are saved on this device. Publish sends them to the live site so every visitor and every device sees them.', 'One store, everywhere.')}
+      ${note('Changes are saved on this device first. When you like them, press Publish so everyone sees them.', 'One store, everywhere.')}
       <div class="studio-panel">
-        <div class="studio-panel-head"><div><h2>Publish to the live site</h2><p>Updates the deployed store for everyone</p></div></div>
+        <div class="studio-panel-head"><div><h2>Publish</h2><p>Send your changes to the live store</p></div></div>
         <div class="settings-body">
-          <p style="font-size:13px;color:var(--grey);line-height:1.6">Publishing pushes your current products, colours, words and posts to the site's repository, which redeploys automatically. It usually takes about a minute to appear.</p>
-          <div class="field-row">
-            <div class="field"><label for="pub-repo">Repository</label><input id="pub-repo" value="${esc(pub.repo || 'ggreen3/Sanki-Technologies')}" placeholder="owner/name" /></div>
-            <div class="field"><label for="pub-branch">Branch</label><input id="pub-branch" value="${esc(pub.branch || 'main')}" placeholder="main" /></div>
-          </div>
-          <div class="field"><label for="pub-token">GitHub token <span class="hint">(needs Contents write access to this repository - kept on this device only)</span></label><input id="pub-token" type="password" value="${esc(pub.token || '')}" autocomplete="off" placeholder="github_pat_..." /></div>
+          <p style="font-size:13px;color:var(--grey);line-height:1.6">Pressing Publish sends your products, colours, words and posts to the live site. It appears for everyone in about a minute.</p>
+          <div class="field"><label for="pub-token">Publish key <span class="hint">(paste it once - ask George if you don't have it)</span></label><input id="pub-token" type="password" value="${esc(pub.token || '')}" autocomplete="off" placeholder="Your publish key" /></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <button class="btn btn-primary" data-action="publish">${I.upload} Publish now</button>
-            <button class="btn btn-ghost" data-action="pull-live">${I.download} Refresh from live site</button>
+            <button class="btn btn-ghost" data-action="pull-live">${I.download} Use the live version</button>
             <span id="pubStatus" style="font-size:12px;color:var(--grey)">${last ? 'Last published ' + esc(last) : 'Not published from this device yet.'}</span>
           </div>
         </div>
@@ -816,31 +813,39 @@
       return;
     }
     if (action === 'keep-theme') { applyThemeDraft(); toast('This look is kept.'); return; }
+    if (action === 'refresh-preview') {
+      const frame = $('#liveFrame');
+      if (frame && frame.contentWindow) frame.contentWindow.location.reload();
+      return;
+    }
     if (action === 'publish') {
-      const token = ($('#pub-token') || {}).value ? $('#pub-token').value.trim() : '';
-      const repo = $('#pub-repo') ? $('#pub-repo').value.trim() : 'ggreen3/Sanki-Technologies';
-      const branch = ($('#pub-branch') && $('#pub-branch').value.trim()) || 'main';
-      if (!token) return toast('Add a GitHub token first.');
-      A.savePublishSettings({ token, repo, branch });
+      const token = $('#pub-token') ? $('#pub-token').value.trim() : '';
+      if (!token) return toast('Add your publish key first.');
+      A.savePublishSettings({ token });
       const d = ensureDraft();
       const payload = { products: d.products, categories: d.categories, content: d.content, articles: d.articles, layout: d.layout, theme: d.theme, publishedAt: Date.now() };
       const status = $('#pubStatus');
       if (status) status.textContent = 'Publishing\u2026';
-      A.publishGitHub({ token, repo, branch, data: payload })
-        .then((sha) => {
+      A.publishGitHub({ token, data: payload })
+        .then(() => {
           toast('Published - the live site updates in about a minute.');
-          if (status) status.textContent = 'Published as ' + sha.slice(0, 7) + ' - live in about a minute.';
+          if (status) status.textContent = 'Published just now - live in about a minute.';
         })
         .catch((err) => {
-          toast('Could not publish: ' + err.message);
-          if (status) status.textContent = 'Publish failed: ' + err.message;
+          const msg = String(err.message || '');
+          const friendly = /401|403|bad credentials/i.test(msg) ? 'the publish key was not accepted'
+            : /404/i.test(msg) ? 'the store could not be found'
+            : /429/i.test(msg) ? 'too many tries - wait a minute'
+            : 'check the internet connection and try again';
+          toast('Could not publish - ' + friendly + '.');
+          if (status) status.textContent = 'Could not publish - ' + friendly + '.';
         });
       return;
     }
     if (action === 'pull-live') {
       const published = window.SankiPublishedData;
       if (!published) return toast('Nothing has been published yet.');
-      if (!confirm('Replace this device\u2019s edits with the live store? Unpublished changes here will be lost.')) return;
+      if (!confirm('Bring the live store onto this device? Anything not published here will be lost.')) return;
       const data = A.loadData() || A.emptyData();
       if (published.products) data.products = published.products;
       if (published.categories) data.categories = published.categories;
@@ -918,8 +923,8 @@
 
   root.addEventListener('input', (e) => {
     const el = e.target;
-    if (el.id === 'pub-token' || el.id === 'pub-repo' || el.id === 'pub-branch') {
-      A.savePublishSettings({ token: $('#pub-token').value.trim(), repo: $('#pub-repo').value.trim(), branch: $('#pub-branch').value.trim() });
+    if (el.id === 'pub-token') {
+      A.savePublishSettings({ token: el.value.trim() });
       return;
     }
     if (el.id === 'imgFile' && el.files) return readImageInto(el.files[0]);
@@ -947,8 +952,7 @@
       const hex = $(`[data-color-text="${key}"]`);
       if (hex) hex.value = el.value.toUpperCase();
       applyThemeDraft();
-      const prev = $('#themePreview');
-      if (prev) prev.innerHTML = miniStore(draft.theme);
+      syncPreview();
       return;
     }
     if (el.dataset.colorText) {
@@ -960,8 +964,7 @@
       const picker = $(`[data-color="${key}"]`);
       if (picker) picker.value = v;
       applyThemeDraft();
-      const prev = $('#themePreview');
-      if (prev) prev.innerHTML = miniStore(draft.theme);
+      syncPreview();
       return;
     }
     if (el.dataset.radius) {
@@ -969,15 +972,13 @@
       const lbl = $('#radiusVal');
       if (lbl) lbl.textContent = el.value + 'px';
       applyThemeDraft();
-      const prev = $('#themePreview');
-      if (prev) prev.innerHTML = miniStore(draft.theme);
+      syncPreview();
       return;
     }
     if (el.dataset.font) {
       ensureDraft().theme.fonts[el.dataset.font] = el.value;
       applyThemeDraft();
-      const prev = $('#themePreview');
-      if (prev) prev.innerHTML = miniStore(draft.theme);
+      syncPreview();
       return;
     }
     if (el.dataset.catName) {
@@ -1039,10 +1040,15 @@
     $$('.studio-row.dragging, .studio-row.drop-target').forEach((r) => r.classList.remove('dragging', 'drop-target'));
   });
 
+  window.addEventListener('resize', fitPreview);
+
   /* ---------- render ---------- */
   const renderStudio = () => {
     root.innerHTML = A.isAuthed() ? viewDashboard() : viewLogin();
     if (window.SankiTheme) window.SankiTheme.apply(ensureDraft().theme);
+    fitPreview();
+    const frame = $('#liveFrame');
+    if (frame) frame.addEventListener('load', syncPreview);
     const focus = $('#loginForm input');
     if (focus && A.isAuthed() === false) focus.focus();
   };
