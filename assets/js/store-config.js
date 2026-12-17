@@ -39,8 +39,7 @@ window.SankiStoreConfig = {
     email: 'sandrakarithi@gmail.com',
     hours: 'Mon\u2013Sat, 9:00\u201318:00 EAT'
   },
-  articles: [
-    {
+  articles: [    {
       id: 'laptop-guide',
       i: '01',
       cat: 'Buying guide',
@@ -67,5 +66,15 @@ window.SankiStoreConfig = {
       excerpt: 'The camera is the headline \u2014 but the battery is the story we keep telling.',
       body: 'Two weeks with the iPhone 17 Pro Max and the camera is everything promised \u2014 fast focus, honest colour, video that looks edited before you touch it.\n\nBut the battery is the quiet star. Heavy days of shooting, mapping and calls end with change left over.\n\nIf you are upgrading from anything older than a 15 Pro, you will feel it everywhere, not just in the lens.'
     }
+  ],
+  layout: [
+    { id: 'hero', on: true },
+    { id: 'promise', on: true },
+    { id: 'categories', on: true },
+    { id: 'featured', on: true },
+    { id: 'editorial', on: true },
+    { id: 'values', on: true },
+    { id: 'journal', on: true },
+    { id: 'newsletter', on: true }
   ]
 };

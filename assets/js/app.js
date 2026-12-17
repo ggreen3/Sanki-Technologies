@@ -109,9 +109,10 @@
     return picks.map((p) => ({ art: p.art, label: p.name, price: `${esc(p.name)} &mdash; from ${money(p.price)}` }));
   };
 
-  const viewHome = () => {
-    const slides = HOME_SLIDES();
-    return `
+  const HOME_SECTIONS = {
+    hero: () => {
+      const slides = HOME_SLIDES();
+      return `
     <section class="hero">
       <div class="container hero-inner">
         <div class="hero-copy">
@@ -133,8 +134,10 @@
         </div>
       </div>
       <div class="hero-hairline"></div>
-    </section>
+    </section>`;
+    },
 
+    promise: () => `
     <section class="promise" aria-label="Why buy from Sanki">
       <div class="container promise-grid">
         <div class="promise-item">${ICON.shield}<div><h4>Genuine products</h4><p>Sealed stock with manufacturer warranty</p></div></div>
@@ -142,8 +145,9 @@
         <div class="promise-item">${ICON.card}<div><h4>M-Pesa &amp; cards</h4><p>Pay the way you already pay</p></div></div>
         <div class="promise-item">${ICON.headset}<div><h4>Real support</h4><p>People who answer, six days a week</p></div></div>
       </div>
-    </section>
+    </section>`,
 
+    categories: () => `
     <section class="section section-mist">
       <div class="container">
         <div class="section-head reveal">
@@ -168,8 +172,9 @@
           </div>
         </div>
       </div>
-    </section>
+    </section>`,
 
+    featured: () => `
     <section class="section" id="featuredSection">
       <div class="container">
         <div class="section-head reveal">
@@ -187,25 +192,31 @@
         <div class="product-grid" id="featuredGrid">${featuredProducts(state.tab)}</div>
         <div style="margin-top:36px" class="reveal"><a class="link-more" href="#/shop">Browse all products ${ICON.arrow}</a></div>
       </div>
-    </section>
+    </section>`,
 
+    editorial: () => {
+      const pick = PRODUCTS.find((p) => p.id === 'macmini') || PRODUCTS[0];
+      if (!pick) return '';
+      return `
     <section class="section" style="padding-top:0">
       <div class="container">
         <div class="editorial reveal">
           <div>
             <span class="editorial-eyebrow">The Sanki selection</span>
-            <h2>Silent. Small.<br />Suspiciously powerful.</h2>
-            <p>The Mac mini M4 is the most power per shilling in the Apple line-up. Plug it into any monitor and you have a desktop that runs circles around machines twice its size.</p>
-            <a class="btn btn-ghost-dark" href="#/product/macmini">Shop Mac mini ${ICON.arrow}</a>
+            <h2>${esc(pick.name)}</h2>
+            <p>${esc(pick.desc)}</p>
+            <a class="btn btn-ghost-dark" href="#/product/${pick.id}">Shop ${esc(pick.name)} ${ICON.arrow}</a>
           </div>
           <div class="editorial-stage">
-            ${ART.desktopMini()}
-            <div class="editorial-chip">Mac mini M4 &middot; <strong>KSh 152,000</strong></div>
+            ${ART[pick.art] ? ART[pick.art]() : ''}
+            <div class="editorial-chip">${esc(pick.spec || pick.brand)} &middot; <strong>${money(pick.price)}</strong></div>
           </div>
         </div>
       </div>
-    </section>
+    </section>`;
+    },
 
+    values: () => `
     <section class="section section-mist">
       <div class="container">
         <div class="section-head reveal">
@@ -220,8 +231,9 @@
           <div class="value reveal"><span class="value-num">03</span><h3>Support that answers</h3><p>Warranty claims, setup and after-sales handled in-house by people in Nairobi who know your device.</p></div>
         </div>
       </div>
-    </section>
+    </section>`,
 
+    journal: () => `
     <section class="section">
       <div class="container">
         <div class="section-head reveal">
@@ -235,8 +247,9 @@
           ${(SITE.articles || []).slice(0, 3).map(articleCard).join('')}
         </div>
       </div>
-    </section>
+    </section>`,
 
+    newsletter: () => `
     <section class="newsletter">
       <div class="container newsletter-inner reveal">
         <h2>Stay ahead of the drop.</h2>
@@ -247,7 +260,17 @@
         </form>
         <p class="news-note">One email a week. Unsubscribe anytime.</p>
       </div>
-    </section>`;
+    </section>`,
+  };
+
+  const viewHome = () => {
+    const layout = SITE.layout && SITE.layout.length
+      ? SITE.layout
+      : Object.keys(HOME_SECTIONS).map((id) => ({ id, on: true }));
+    return layout
+      .filter((s) => s.on !== false && HOME_SECTIONS[s.id])
+      .map((s) => HOME_SECTIONS[s.id]())
+      .join('');
   };
 
   const articleCard = (a) => `

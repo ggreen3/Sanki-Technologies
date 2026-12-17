@@ -67,7 +67,8 @@
   /* ---------- content ---------- */
   const content = { ...(DEFAULTS.content || {}), ...((PUBLISHED && PUBLISHED.content) || {}), ...((saved && saved.content) || {}) };
   const articles = pick('articles') || DEFAULTS.articles || [];
-  window.SankiSite = { content, articles };
+  const layout = pick('layout') || DEFAULTS.layout || [];
+  window.SankiSite = { content, articles, layout };
   document.querySelectorAll('[data-content]').forEach((el) => {
     const value = content[el.dataset.content];
     if (value == null) return;

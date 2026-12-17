@@ -22,6 +22,7 @@
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l1 13h9l1-13"/></svg>',
     grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.7 8.6 2 12 2 12s3.5 7 10 7a10.8 10.8 0 0 0 5.4-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -54,6 +55,7 @@
       categories: clone(saved.categories || window.CATEGORIES || []),
       content: { ...(def.content || {}), ...(saved.content || {}) },
       articles: clone(saved.articles || def.articles || []),
+      layout: clone(saved.layout || (window.SankiSite && window.SankiSite.layout) || def.layout || []),
       theme: mergeTheme(def.theme || {}, saved.theme),
       settings: { ...(def.settings || {}), ...(saved.settings || {}) },
     };
@@ -66,10 +68,11 @@
     if (window.SankiSite) {
       Object.assign(window.SankiSite.content, draft.content);
       window.SankiSite.articles = draft.articles;
+      window.SankiSite.layout = draft.layout;
     }
     const ok = A.saveData({
       products: draft.products, categories: draft.categories,
-      content: draft.content, articles: draft.articles,
+      content: draft.content, articles: draft.articles, layout: draft.layout,
       theme: draft.theme, settings: draft.settings,
     });
     if (!ok) toast('This browser is out of space - try a smaller photo or a backup.');
@@ -132,6 +135,7 @@
   const TABS = [
     { id: 'overview', label: 'Overview', icon: I.grid },
     { id: 'products', label: 'Products', icon: I.box },
+    { id: 'layout', label: 'Layout', icon: I.layout },
     { id: 'appearance', label: 'Appearance', icon: I.palette },
     { id: 'content', label: 'Content', icon: I.layout },
     { id: 'journal', label: 'Journal', icon: I.book },
@@ -154,6 +158,7 @@
           <div class="studio-side-foot">
             <button class="btn studio-view-site" data-action="view-site">${I.eye} View site</button>
             <button class="studio-logout" data-action="lock">Lock studio</button>
+            <p class="studio-dedication">Made with love for my love <span aria-hidden="true">💚❤️</span></p>
           </div>
         </aside>
         <main class="studio-main">
@@ -171,11 +176,53 @@
 
   const tabView = (id) => {
     if (id === 'products') return viewProducts();
+    if (id === 'layout') return viewLayout();
     if (id === 'appearance') return viewAppearance();
     if (id === 'content') return viewContent();
     if (id === 'journal') return viewJournal();
     if (id === 'settings') return viewSettings();
     return viewOverview();
+  };
+
+  const SECTION_META = {
+    hero: ['Hero', 'The big opening banner with your headline and featured devices'],
+    promise: ['Promise strip', 'Genuine products, delivery, payments, support'],
+    categories: ['Categories', 'The horizontal rail of product categories'],
+    featured: ['Featured products', 'The product grid with the Featured / Best sellers / Offers tabs'],
+    editorial: ['Editorial banner', 'The dark spotlight card featuring one product'],
+    values: ['Why Sanki', 'The three promises you keep'],
+    journal: ['Journal', 'Your latest posts from the desk'],
+    newsletter: ['Newsletter', 'The email signup strip'],
+  };
+
+  const viewLayout = () => {
+    const d = ensureDraft();
+    return `
+      ${note('Drag a section to move it, or tap the eye to hide it. This is the order shoppers see on the home page.', 'Arrange the home page your way.')}
+      <div class="studio-panel">
+        <div class="studio-panel-head">
+          <div><h2>Home page sections</h2><p>${d.layout.filter((s) => s.on !== false).length} of ${d.layout.length} showing</p></div>
+          <button class="btn" data-action="reset-layout">${I.sparkle} Reset order</button>
+        </div>
+        <div class="studio-rows" id="layoutRows">
+          ${d.layout.map((s, i) => {
+            const meta = SECTION_META[s.id] || [s.id, ''];
+            const off = s.on === false;
+            return `
+            <div class="studio-row layout-row ${off ? 'is-off' : ''}" draggable="true" data-layout-index="${i}">
+              <span class="studio-drag" title="Drag to reorder">${I.grip}</span>
+              <span class="layout-num">${String(i + 1).padStart(2, '0')}</span>
+              <div class="studio-row-main">
+                <div class="studio-row-name">${meta[0]}</div>
+                <div class="studio-row-meta"><span>${meta[1]}</span></div>
+              </div>
+              <div class="studio-row-side">
+                <button class="studio-mini-btn ${off ? '' : 'is-on'}" data-action="toggle-section" data-section="${i}" title="${off ? 'Show' : 'Hide'} ${meta[0]}" aria-label="${off ? 'Show' : 'Hide'} ${meta[0]}" aria-pressed="${!off}">${off ? I.eyeOff : I.eye}</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
   };
 
   const note = (text, strong) => `<div class="studio-note">${I.sparkle}<div>${strong ? `<strong>${strong}</strong> ` : ''}${text}</div></div>`;
@@ -332,6 +379,12 @@
     { id: 'sand', name: 'Sand', sub: 'Warm paper, terracotta', colors: { ink: '#2B2118', paper: '#FDFAF4', mist: '#F7F0E4', line: '#EADFCB', grey: '#7A6A58', blue: '#C2552B', blueDeep: '#9A3F1D', sky: '#F3C9A8', gold: '#B88A2E', heroFrom: '#3A2A1C', heroMid: '#241809', heroTo: '#33230F' } },
     { id: 'emerald', name: 'Emerald', sub: 'Cream & deep green', colors: { ink: '#10231C', paper: '#FBFDFB', mist: '#EEF7F1', line: '#D8EADF', grey: '#5C7066', blue: '#0E7A54', blueDeep: '#0A5C3F', sky: '#A8E6C9', gold: '#C2A24A', heroFrom: '#0E2A20', heroMid: '#071710', heroTo: '#0C2419' } },
     { id: 'mono', name: 'Mono', sub: 'Black, white, gold', colors: { ink: '#111114', paper: '#FFFFFF', mist: '#F4F4F6', line: '#E4E4E8', grey: '#606068', blue: '#1E1E24', blueDeep: '#000000', sky: '#D8D8DE', gold: '#C9A24B', heroFrom: '#17171B', heroMid: '#0A0A0C', heroTo: '#141418' } },
+    { id: 'lavender', name: 'Lavender', sub: 'Soft violet, calm ink', colors: { ink: '#1D1633', paper: '#FEFDFF', mist: '#F6F2FF', line: '#E7DFFA', grey: '#6B6180', blue: '#7C5CFF', blueDeep: '#5A3BD6', sky: '#D9C7FF', gold: '#C9A24B', heroFrom: '#241A4A', heroMid: '#130E2B', heroTo: '#201741' } },
+    { id: 'ocean', name: 'Ocean', sub: 'Teal depths, airy white', colors: { ink: '#0C2230', paper: '#FCFEFF', mist: '#EEF9FC', line: '#D6EDF4', grey: '#54707C', blue: '#0E7490', blueDeep: '#0A566B', sky: '#A5E8F5', gold: '#C9A24B', heroFrom: '#0D2E3D', heroMid: '#061A24', heroTo: '#0B2734' } },
+    { id: 'sunset', name: 'Sunset', sub: 'Warm ember, cream light', colors: { ink: '#2A1A10', paper: '#FFFDFA', mist: '#FFF4EC', line: '#F7E2D2', grey: '#7A6455', blue: '#D9531E', blueDeep: '#AB3E12', sky: '#FFD3B0', gold: '#C9974A', heroFrom: '#3C2112', heroMid: '#221006', heroTo: '#351A0C' } },
+    { id: 'cherry', name: 'Cherry', sub: 'Deep red, clean white', colors: { ink: '#231016', paper: '#FFFDFD', mist: '#FFF2F4', line: '#F5DBE0', grey: '#75606A', blue: '#C62F4A', blueDeep: '#97203A', sky: '#FFC9D4', gold: '#C9A24B', heroFrom: '#3A1420', heroMid: '#220810', heroTo: '#310F1B' } },
+    { id: 'sage', name: 'Sage', sub: 'Muted green, warm paper', colors: { ink: '#18241C', paper: '#FDFDFB', mist: '#F3F7F1', line: '#E0EADD', grey: '#5F6E63', blue: '#4F7A5C', blueDeep: '#3B5E45', sky: '#C9E3CF', gold: '#C2A24A', heroFrom: '#1E3527', heroMid: '#0E1D14', heroTo: '#182D20' } },
+    { id: 'cocoa', name: 'Cocoa', sub: 'Warm espresso, soft cream', colors: { ink: '#2B1D14', paper: '#FFFDF9', mist: '#F9F2E9', line: '#EADCCB', grey: '#7A6A58', blue: '#8A5A2B', blueDeep: '#6B441F', sky: '#F2D9B8', gold: '#B98A2E', heroFrom: '#3A2718', heroMid: '#20140A', heroTo: '#33210F' } },
   ];
 
   const COLOR_FIELDS = [
@@ -748,6 +801,20 @@
       draft.theme = mergeTheme(def.theme, { preset: 'sanki' });
       applyThemeDraft(); renderStudio(); return;
     }
+    if (action === 'toggle-section') {
+      const i = Number(e.target.closest('[data-section]').dataset.section);
+      draft.layout[i].on = draft.layout[i].on === false;
+      persist();
+      renderStudio();
+      return;
+    }
+    if (action === 'reset-layout') {
+      draft.layout = clone(def.layout || []);
+      persist();
+      renderStudio();
+      toast('Home page order reset.');
+      return;
+    }
     if (action === 'keep-theme') { applyThemeDraft(); toast('This look is kept.'); return; }
     if (action === 'publish') {
       const token = ($('#pub-token') || {}).value ? $('#pub-token').value.trim() : '';
@@ -756,7 +823,7 @@
       if (!token) return toast('Add a GitHub token first.');
       A.savePublishSettings({ token, repo, branch });
       const d = ensureDraft();
-      const payload = { products: d.products, categories: d.categories, content: d.content, articles: d.articles, theme: d.theme, publishedAt: Date.now() };
+      const payload = { products: d.products, categories: d.categories, content: d.content, articles: d.articles, layout: d.layout, theme: d.theme, publishedAt: Date.now() };
       const status = $('#pubStatus');
       if (status) status.textContent = 'Publishing\u2026';
       A.publishGitHub({ token, repo, branch, data: payload })
@@ -779,6 +846,7 @@
       if (published.categories) data.categories = published.categories;
       data.content = published.content || {};
       data.articles = published.articles || [];
+      data.layout = published.layout || [];
       data.theme = published.theme || null;
       A.saveData(data);
       if (published.theme && window.SankiTheme) window.SankiTheme.save(published.theme);
@@ -931,30 +999,34 @@
   });
 
   /* drag & drop reorder */
+  const rowPos = (row) => (row.dataset.layoutIndex != null ? Number(row.dataset.layoutIndex) : Number(row.dataset.index));
+  const rowList = (row) => (row.dataset.layoutIndex != null ? 'layout' : 'products');
   root.addEventListener('dragstart', (e) => {
     const row = e.target.closest('.studio-row[draggable="true"]');
     if (!row) return;
-    state.dragIndex = Number(row.dataset.index);
+    state.dragIndex = rowPos(row);
+    state.dragList = rowList(row);
     row.classList.add('dragging');
     e.dataTransfer.effectAllowed = 'move';
     try { e.dataTransfer.setData('text/plain', String(state.dragIndex)); } catch { /* ignore */ }
   });
   root.addEventListener('dragover', (e) => {
     const row = e.target.closest('.studio-row[draggable="true"]');
-    if (!row || state.dragIndex == null) return;
+    if (!row || state.dragIndex == null || rowList(row) !== state.dragList) return;
     e.preventDefault();
     $$('.studio-row.drop-target').forEach((r) => r.classList.remove('drop-target'));
     row.classList.add('drop-target');
   });
   root.addEventListener('drop', (e) => {
     const row = e.target.closest('.studio-row[draggable="true"]');
-    if (!row || state.dragIndex == null) return;
+    if (!row || state.dragIndex == null || rowList(row) !== state.dragList) return;
     e.preventDefault();
-    const to = Number(row.dataset.index);
+    const to = rowPos(row);
     const from = state.dragIndex;
     if (from !== to) {
-      const [moved] = draft.products.splice(from, 1);
-      draft.products.splice(to, 0, moved);
+      const list = state.dragList === 'layout' ? draft.layout : draft.products;
+      const [moved] = list.splice(from, 1);
+      list.splice(to, 0, moved);
       persist();
       renderStudio();
       toast('Order updated.');
@@ -963,6 +1035,7 @@
   });
   root.addEventListener('dragend', () => {
     state.dragIndex = null;
+    state.dragList = null;
     $$('.studio-row.dragging, .studio-row.drop-target').forEach((r) => r.classList.remove('dragging', 'drop-target'));
   });
 
