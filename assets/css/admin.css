@@ -299,6 +299,13 @@ body.studio-open { background: var(--mist); }
 .settings-grid .studio-panel { margin: 0; }
 .settings-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .settings-body .btn { align-self: flex-start; height: 40px; padding: 0 16px; font-size: 13px; }
+.publish-ready {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px;
+  font-size: 13px; color: var(--ink); background: var(--mist);
+}
+.publish-ready span { display: inline-flex; align-items: center; gap: 8px; }
+.publish-ready svg { width: 14px; height: 14px; color: #2f9e62; }
 .danger-zone { border-color: rgba(194, 42, 53, .35); }
 .danger-zone .studio-panel-head h2 { color: #c22a35; }
 

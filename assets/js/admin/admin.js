@@ -585,7 +585,9 @@
         <div class="studio-panel-head"><div><h2>Publish</h2><p>Send your changes to the live store</p></div></div>
         <div class="settings-body">
           <p style="font-size:13px;color:var(--grey);line-height:1.6">Pressing Publish sends your products, colours, words and posts to the live site. It appears for everyone in about a minute.</p>
-          <div class="field"><label for="pub-token">Publish key <span class="hint">(paste it once - ask Green if you don't have it)</span></label><input id="pub-token" type="password" value="${esc(pub.token || '')}" autocomplete="off" placeholder="Your publish key" /></div>
+          ${pub.token && !state.showKey
+            ? `<div class="publish-ready"><span>${I.check} Publish key saved on this device</span><button class="studio-mini-btn" data-action="change-key" title="Change the key" aria-label="Change the key">${I.edit}</button></div>`
+            : `<div class="field"><label for="pub-token">Publish key <span class="hint">(paste it once - ask Green if you don't have it)</span></label><input id="pub-token" type="password" value="${esc(pub.token || '')}" autocomplete="off" placeholder="Your publish key" /></div>`}
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <button class="btn btn-primary" data-action="publish">${I.upload} Publish now</button>
             <button class="btn btn-ghost" data-action="pull-live">${I.download} Use the live version</button>
@@ -819,7 +821,8 @@
       return;
     }
     if (action === 'publish') {
-      const token = $('#pub-token') ? $('#pub-token').value.trim() : '';
+      const tokenInput = $('#pub-token');
+      const token = tokenInput ? tokenInput.value.trim() : (A.publishSettings().token || '');
       if (!token) return toast('Add your publish key first.');
       A.savePublishSettings({ token });
       const d = ensureDraft();
@@ -829,7 +832,8 @@
       A.publishGitHub({ token, data: payload })
         .then(() => {
           toast('Published - the live site updates in about a minute.');
-          if (status) status.textContent = 'Published just now - live in about a minute.';
+          state.showKey = false;
+          renderStudio();
         })
         .catch((err) => {
           const msg = String(err.message || '');
@@ -842,6 +846,7 @@
         });
       return;
     }
+    if (action === 'change-key') { state.showKey = true; renderStudio(); return; }
     if (action === 'pull-live') {
       const published = window.SankiPublishedData;
       if (!published) return toast('Nothing has been published yet.');
