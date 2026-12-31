@@ -39,7 +39,6 @@
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/styles.css" />
-  <link rel="stylesheet" href="/assets/css/admin.css" />
 
   <script type="application/ld+json">
   {
@@ -226,13 +225,22 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="/assets/js/store-config.js"></script>
-  <script src="/assets/js/store-data.js"></script>
-  <script src="/assets/js/admin/api.js"></script>
-  <script src="/assets/js/art.js"></script>
-  <script src="/assets/js/data.js"></script>
-  <script src="/assets/js/site.js"></script>
-  <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/admin/admin.js"></script>
+  <script defer src="/assets/js/store-config.js"></script>
+  <script defer src="/assets/js/store-data.js"></script>
+  <script defer src="/assets/js/art.js"></script>
+  <script defer src="/assets/js/data.js"></script>
+  <script defer src="/assets/js/site.js"></script>
+  <script defer src="/assets/js/app.js"></script>
+  <script>
+    (function () {
+      var p = location.pathname, h = location.hash || '';
+      if (p === '/studio' || p.indexOf('/studio/') === 0 || h.indexOf('#/studio') === 0) {
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/css/admin.css'; document.head.appendChild(l);
+        var api = document.createElement('script'); api.src = '/assets/js/admin/api.js';
+        api.onload = function(){ var a = document.createElement('script'); a.src = '/assets/js/admin/admin.js'; document.body.appendChild(a); };
+        document.body.appendChild(api);
+      }
+    })();
+  </script>
 </body>
 </html>
