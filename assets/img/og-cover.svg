@@ -1,0 +1,9 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630' viewBox='0 0 1200 630'>
+<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#10224A'/><stop offset='100%' stop-color='#0A142E'/></linearGradient></defs>
+<rect width='1200' height='630' fill='url(#g)'/>
+<circle cx='980' cy='160' r='220' fill='#2B59FF' fill-opacity='0.18'/>
+<text x='90' y='280' font-family='Arial,Helvetica,sans-serif' font-size='86' font-weight='700' fill='#FFFFFF'>SANKI</text>
+<text x='90' y='340' font-family='Arial,Helvetica,sans-serif' font-size='30' letter-spacing='10' fill='#C9A24B'>TECHNOLOGIES</text>
+<text x='90' y='430' font-family='Arial,Helvetica,sans-serif' font-size='34' fill='#D8E4FF'>Premium electronics in Nairobi, Kenya</text>
+<text x='90' y='490' font-family='Arial,Helvetica,sans-serif' font-size='24' fill='#9FB2D9'>Genuine products · M-Pesa · Warranty · Fast delivery</text>
+</svg>
