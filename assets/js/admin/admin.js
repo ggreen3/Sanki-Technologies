@@ -92,7 +92,7 @@
   root.hidden = true;
   document.body.appendChild(root);
 
-  const isStudio = () => /^#\/studio(\/|$)/.test(location.hash);
+  const isStudio = () => /^\/studio(\/?$)/.test(location.pathname) || /^#\/studio(\/|$)/.test(location.hash);
   const sync = () => {
     const on = isStudio();
     document.body.classList.toggle('studio-open', on);
@@ -106,6 +106,7 @@
     }
   };
   window.addEventListener('hashchange', sync);
+  window.addEventListener('popstate', sync);
 
   /* secret entrance: type "lana" anywhere */
   let buffer = '';
@@ -113,7 +114,7 @@
     if (isStudio() || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
     if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
     buffer = (buffer + e.key.toLowerCase()).slice(-12);
-    if (buffer.endsWith('lana')) { buffer = ''; location.hash = '#/studio'; }
+    if (buffer.endsWith('lana')) { buffer = ''; history.pushState(null,'','/studio'); window.dispatchEvent(new PopStateEvent('popstate')); }
   });
 
   /* ---------- views ---------- */
@@ -780,7 +781,7 @@
     const action = e.target.closest('[data-action]')?.dataset.action;
     if (!action) return;
     if (action === 'lock') { A.endSession(); return renderStudio(); }
-    if (action === 'view-site') { persist(); location.hash = '#/'; location.reload(); return; }
+    if (action === 'view-site') { persist(); location.href = '/'; return; }
     if (action === 'new-product') return openEditor('product', -1);
     if (action === 'new-article') return openEditor('article', -1);
     if (action === 'new-category') {
@@ -1058,7 +1059,7 @@
     if (focus && A.isAuthed() === false) focus.focus();
   };
 
-  window.SankiStudio = { open: () => { location.hash = '#/studio'; }, render: renderStudio };
+  window.SankiStudio = { open: () => { history.pushState(null,'','/studio'); window.dispatchEvent(new PopStateEvent('popstate')); }, render: renderStudio };
 
   sync();
 })();

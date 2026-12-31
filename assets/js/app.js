@@ -83,7 +83,7 @@
       <div class="card-stage">
         ${p.oldPrice ? `<span class="card-badge">Save ${money(p.oldPrice - p.price)}</span>` : ''}
         ${heartBtn(p)}
-        <a class="card-link" href="#/product/${p.id}" aria-label="View ${p.name}"></a>
+        <a class="card-link" href="/product/${p.id}" aria-label="View ${p.name}"></a>
         ${artOf(p)}
       </div>
       <div class="card-body">
@@ -120,8 +120,8 @@
           <h1>${heroLines(C('heroTitle', 'Technology,\nthoughtfully chosen.'))}</h1>
           <p class="hero-sub">${C('heroSub', 'From flagship phones to the laptop that runs your business &mdash; hand-picked, honestly priced, and backed by a warranty you can actually claim.')}</p>
           <div class="hero-ctas">
-            <a class="btn btn-primary" href="#/shop">${C('heroCtaPrimary', 'Explore the collection')} ${ICON.arrow}</a>
-            <a class="btn btn-ghost-dark" href="#/shop/laptops">${C('heroCtaSecondary', 'Shop laptops')}</a>
+            <a class="btn btn-primary" href="/shop">${C('heroCtaPrimary', 'Explore the collection')} ${ICON.arrow}</a>
+            <a class="btn btn-ghost-dark" href="/shop/laptops">${C('heroCtaSecondary', 'Shop laptops')}</a>
           </div>
           <p class="hero-price" id="heroPrice">${slides[0].price}</p>
         </div>
@@ -163,7 +163,7 @@
         <div class="cat-wrap">
           <div class="cat-rail" id="catRail">
             ${CATEGORIES.slice(0, 8).map((c) => `
-              <a class="cat-card reveal" href="#/shop/${c.id}">
+              <a class="cat-card reveal" href="/shop/${c.id}">
                 <div class="cat-stage">${ART[c.art]()}</div>
                 <div class="cat-name">${c.name}</div>
                 <div class="cat-tag">${c.tagline}</div>
@@ -190,7 +190,7 @@
           </div>
         </div>
         <div class="product-grid" id="featuredGrid">${featuredProducts(state.tab)}</div>
-        <div style="margin-top:36px" class="reveal"><a class="link-more" href="#/shop">Browse all products ${ICON.arrow}</a></div>
+        <div style="margin-top:36px" class="reveal"><a class="link-more" href="/shop">Browse all products ${ICON.arrow}</a></div>
       </div>
     </section>`,
 
@@ -205,7 +205,7 @@
             <span class="editorial-eyebrow">The Sanki selection</span>
             <h2>${esc(pick.name)}</h2>
             <p>${esc(pick.desc)}</p>
-            <a class="btn btn-ghost-dark" href="#/product/${pick.id}">Shop ${esc(pick.name)} ${ICON.arrow}</a>
+            <a class="btn btn-ghost-dark" href="/product/${pick.id}">Shop ${esc(pick.name)} ${ICON.arrow}</a>
           </div>
           <div class="editorial-stage">
             ${ART[pick.art] ? ART[pick.art]() : ''}
@@ -241,7 +241,7 @@
             <h2 class="section-title">Notes from the desk</h2>
             <p class="section-sub">Buying guides and honest impressions, written by our team.</p>
           </div>
-          <a class="link-more" href="#/">View all posts ${ICON.arrow}</a>
+          <a class="link-more" href="/">View all posts ${ICON.arrow}</a>
         </div>
         <div class="journal-grid">
           ${(SITE.articles || []).slice(0, 3).map(articleCard).join('')}
@@ -274,7 +274,7 @@
   };
 
   const articleCard = (a) => `
-    <a class="journal-card reveal" href="#/article/${a.id}">
+    <a class="journal-card reveal" href="/article/${a.id}">
       <div class="journal-cover">
         <span class="journal-index">${a.i}</span>
         <div><div class="journal-cover-line"></div><div class="journal-cover-label">${a.cat}</div></div>
@@ -291,12 +291,12 @@
       .map((t) => `<p>${esc(t).replace(/\n/g, '<br />')}</p>`).join('');
     return `
       <article class="container article">
-        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/">Home</a><span class="sep">/</span><a href="#/">Notes</a><span class="sep">/</span><span>${a.title}</span></nav>
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep">/</span><a href="/">Notes</a><span class="sep">/</span><span>${a.title}</span></nav>
         <div class="journal-meta"><span>${a.cat}</span><span class="dot"></span><span>${a.read}</span></div>
         <h1 class="article-title">${a.title}</h1>
         <p class="article-lede">${a.excerpt}</p>
         <div class="article-body">${paras}</div>
-        <p style="margin-top:40px"><a class="link-more" href="#/shop">Browse the collection ${ICON.arrow}</a></p>
+        <p style="margin-top:40px"><a class="link-more" href="/shop">Browse the collection ${ICON.arrow}</a></p>
       </article>`;
   };
 
@@ -317,8 +317,8 @@
           <p class="page-sub">${cat ? `${cat.tagline}. Genuine stock, warranty included.` : 'The full Sanki catalogue - every device hand-picked.'}</p>
           <div class="filter-bar">
             <div class="filter-pills" role="group" aria-label="Filter by category">
-              <a class="chip ${!cat ? 'active' : ''}" href="#/shop">All</a>
-              ${CATEGORIES.map((c) => `<a class="chip ${cat && cat.id === c.id ? 'active' : ''}" href="#/shop/${c.id}">${c.name}</a>`).join('')}
+              <a class="chip ${!cat ? 'active' : ''}" href="/shop">All</a>
+              ${CATEGORIES.map((c) => `<a class="chip ${cat && cat.id === c.id ? 'active' : ''}" href="/shop/${c.id}">${c.name}</a>`).join('')}
             </div>
             <div style="display:flex;align-items:center;gap:14px">
               <span class="result-count" id="resultCount">${(cat ? PRODUCTS.filter((p) => p.category === cat.id) : PRODUCTS).length} items</span>
@@ -354,9 +354,9 @@
     return `
       <div class="pdp container">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="#/">Home</a><span class="sep">/</span>
-          <a href="#/shop">Shop</a><span class="sep">/</span>
-          <a href="#/shop/${p.category}">${catById(p.category)?.name ?? p.category}</a><span class="sep">/</span>
+          <a href="/">Home</a><span class="sep">/</span>
+          <a href="/shop">Shop</a><span class="sep">/</span>
+          <a href="/shop/${p.category}">${catById(p.category)?.name ?? p.category}</a><span class="sep">/</span>
           <span>${p.name}</span>
         </nav>
         <div class="pdp-grid">
@@ -406,7 +406,7 @@
               ${ICON.heart}
               <h4>Nothing saved yet</h4>
               <p>Tap the heart on any product to keep it here.</p>
-              <a class="btn btn-dark" href="#/shop">Browse products ${ICON.arrow}</a>
+              <a class="btn btn-dark" href="/shop">Browse products ${ICON.arrow}</a>
             </div>`}
       </div>`;
   };
@@ -415,7 +415,7 @@
     <div class="container" style="padding:96px 0;text-align:center">
       <h1 class="page-title">Page not found</h1>
       <p class="page-sub">That link went somewhere unexpected.</p>
-      <p style="margin-top:28px"><a class="btn btn-dark" href="#/">Back home ${ICON.arrow}</a></p>
+      <p style="margin-top:28px"><a class="btn btn-dark" href="/">Back home ${ICON.arrow}</a></p>
     </div>`;
 
   /* ---------- cart drawer ---------- */
@@ -463,7 +463,7 @@
       <div class="cart-total-row"><span>Subtotal</span><strong class="num">${money(subtotal)}</strong></div>
       <button class="btn btn-primary btn-block" data-action="checkout">Checkout ${ICON.arrow}</button>
       <div class="cart-note">M-Pesa &middot; Visa &middot; Mastercard &middot; Secure checkout</div>
-      <a class="continue-link" href="#/shop" data-action="continue-shopping">Continue shopping</a>`;
+      <a class="continue-link" href="/shop" data-action="continue-shopping">Continue shopping</a>`;
   };
 
   /* ---------- badges ---------- */
@@ -521,7 +521,7 @@
     const chips = `<div class="search-chips">
       ${['Laptops', 'Smartphones', 'TVs & Audio', 'Accessories'].map((label) => {
         const c = CATEGORIES.find((x) => x.name === label);
-        return c ? `<a class="chip" href="#/shop/${c.id}">${c.name}</a>` : '';
+        return c ? `<a class="chip" href="/shop/${c.id}">${c.name}</a>` : '';
       }).join('')}
     </div>`;
     if (!query) {
@@ -538,7 +538,7 @@
   };
 
   const searchRow = (p) => `
-    <a class="search-row" href="#/product/${p.id}" data-action="search-go">
+    <a class="search-row" href="/product/${p.id}" data-action="search-go">
       <span class="search-row-thumb">${artOf(p)}</span>
       <span>
         <div class="search-row-name">${p.name}</div>
@@ -614,14 +614,17 @@
       el.setAttribute('aria-pressed', String(on));
       if (el.classList.contains('wish-link')) el.innerHTML = `${ICON.heart} ${on ? 'Saved to' : 'Save to'} wishlist`;
     });
-    if (location.hash.startsWith('#/wishlist')) render();
+    if (location.pathname.startsWith('/wishlist')) render();
     toast(state.wishlist.includes(id) ? 'Saved to wishlist' : 'Removed from wishlist');
   };
 
   /* ---------- routing ---------- */
   const parseRoute = () => {
-    const hash = location.hash.replace(/^#/, '') || '/';
-    const parts = hash.split('/').filter(Boolean);
+    // Support both clean paths (/shop/laptops) and legacy hash links (#/shop/laptops)
+    const raw = (location.hash && location.hash.startsWith('#/'))
+      ? location.hash.replace(/^#/, '')
+      : (location.pathname || '/');
+    const parts = raw.split('?')[0].split('/').filter(Boolean);
     return { name: parts[0] || 'home', param: parts[1] || null };
   };
 
@@ -652,22 +655,22 @@
     if (name === 'home') return home;
     if (name === 'shop') {
       const c = param ? catById(param) : null;
-      if (param && !c) return { ...home, title: `Shop | ${brand}`, url: absUrl('/#/shop'), robots: 'noindex, follow' };
+      if (param && !c) return { ...home, title: `Shop | ${brand}`, url: absUrl('/shop'), robots: 'noindex, follow' };
       const label = c ? c.name : 'All Products';
       const desc = c ? `Shop ${c.name.toLowerCase()} in Nairobi, Kenya at ${brand}. Genuine products, honest prices, M-Pesa payments and local warranty support.` : `Browse all electronics at ${brand} in Nairobi, Kenya. Laptops, smartphones, audio, accessories and more with M-Pesa and local warranty.`;
-      return { title: `${label} | ${brand} Nairobi`, desc, url: absUrl('/#/shop' + (c ? '/' + c.id : '')), image: home.image, type: 'website', robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' };
+      return { title: `${label} | ${brand} Nairobi`, desc, url: absUrl('/shop' + (c ? '/' + c.id : '')), image: home.image, type: 'website', robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' };
     }
     if (name === 'product') {
       const p = byId(param);
-      if (!p) return { ...home, title: `Product not found | ${brand}`, url: absUrl('/#/shop'), robots: 'noindex, follow' };
-      return { title: `${p.name} ${p.spec ? '- ' + p.spec : ''} | ${brand}`, desc: `${p.name} (${p.spec || p.category}) at ${brand} Nairobi. Price ${money(p.price)}. Genuine product, manufacturer warranty, M-Pesa accepted, fast Kenya delivery.`, url: absUrl('/#/product/' + p.id), image: absUrl(p.image || '/assets/img/products/mbp14.jpg'), type: 'product', robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', product: p };
+      if (!p) return { ...home, title: `Product not found | ${brand}`, url: absUrl('/shop'), robots: 'noindex, follow' };
+      return { title: `${p.name} ${p.spec ? '- ' + p.spec : ''} | ${brand}`, desc: `${p.name} (${p.spec || p.category}) at ${brand} Nairobi. Price ${money(p.price)}. Genuine product, manufacturer warranty, M-Pesa accepted, fast Kenya delivery.`, url: absUrl('/product/' + p.id), image: absUrl(p.image || '/assets/img/products/mbp14.jpg'), type: 'product', robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', product: p };
     }
     if (name === 'article') {
       const a = (SITE.articles || []).find((x) => x.id === param);
       if (!a) return { ...home, title: `Notes | ${brand}`, url: absUrl('/'), robots: 'noindex, follow' };
-      return { title: `${a.title} | ${brand}`, desc: a.excerpt || baseDesc, url: absUrl('/#/article/' + a.id), image: home.image, type: 'article', robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', article: a };
+      return { title: `${a.title} | ${brand}`, desc: a.excerpt || baseDesc, url: absUrl('/article/' + a.id), image: home.image, type: 'article', robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', article: a };
     }
-    if (name === 'wishlist') return { title: `Wishlist | ${brand}`, desc: baseDesc, url: absUrl('/#/wishlist'), image: home.image, type: 'website', robots: 'noindex, follow' };
+    if (name === 'wishlist') return { title: `Wishlist | ${brand}`, desc: baseDesc, url: absUrl('/wishlist'), image: home.image, type: 'website', robots: 'noindex, follow' };
     return { title: `Page not found | ${brand}`, desc: baseDesc, url: absUrl('/'), image: home.image, type: 'website', robots: 'noindex, follow' };
   };
   const applySeo = (name, param) => {
@@ -690,18 +693,18 @@
 
     const crumbs = [{ '@type': 'ListItem', position: 1, name: 'Home', item: absUrl('/') }];
     if (name === 'shop') {
-      crumbs.push({ '@type': 'ListItem', position: 2, name: 'Shop', item: absUrl('/#/shop') });
+      crumbs.push({ '@type': 'ListItem', position: 2, name: 'Shop', item: absUrl('/shop') });
       const c = param ? catById(param) : null;
-      if (c) crumbs.push({ '@type': 'ListItem', position: 3, name: c.name, item: absUrl('/#/shop/' + c.id) });
+      if (c) crumbs.push({ '@type': 'ListItem', position: 3, name: c.name, item: absUrl('/shop/' + c.id) });
     } else if (name === 'product' && seo.product) {
       const p = seo.product;
       const c = catById(p.category);
-      crumbs.push({ '@type': 'ListItem', position: 2, name: 'Shop', item: absUrl('/#/shop') });
-      if (c) crumbs.push({ '@type': 'ListItem', position: 3, name: c.name, item: absUrl('/#/shop/' + c.id) });
-      crumbs.push({ '@type': 'ListItem', position: crumbs.length + 1, name: p.name, item: absUrl('/#/product/' + p.id) });
+      crumbs.push({ '@type': 'ListItem', position: 2, name: 'Shop', item: absUrl('/shop') });
+      if (c) crumbs.push({ '@type': 'ListItem', position: 3, name: c.name, item: absUrl('/shop/' + c.id) });
+      crumbs.push({ '@type': 'ListItem', position: crumbs.length + 1, name: p.name, item: absUrl('/product/' + p.id) });
     } else if (name === 'article' && seo.article) {
       crumbs.push({ '@type': 'ListItem', position: 2, name: 'Notes', item: absUrl('/') });
-      crumbs.push({ '@type': 'ListItem', position: 3, name: seo.article.title, item: absUrl('/#/article/' + seo.article.id) });
+      crumbs.push({ '@type': 'ListItem', position: 3, name: seo.article.title, item: absUrl('/article/' + seo.article.id) });
     }
     setJsonLd('seo-breadcrumbs', { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs });
 
@@ -711,23 +714,24 @@
         '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc || p.spec || p.name,
         image: [absUrl(p.image || '/assets/img/products/mbp14.jpg')], sku: p.id,
         brand: { '@type': 'Brand', name: p.brand || 'Sanki Technologies' }, category: (catById(p.category) || {}).name || p.category,
-        offers: { '@type': 'Offer', url: absUrl('/#/product/' + p.id), priceCurrency: 'KES', price: p.price, availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@id': 'https://sanki-technologies.vercel.app/#store' } }
+        offers: { '@type': 'Offer', url: absUrl('/product/' + p.id), priceCurrency: 'KES', price: p.price, availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@id': 'https://sanki-technologies.vercel.app/#store' } }
       });
     } else if (name === 'shop') {
       const c = param ? catById(param) : null;
       const items = (c ? PRODUCTS.filter((p) => p.category === c.id) : PRODUCTS).slice(0, 24);
-      setJsonLd('seo-product', { '@context': 'https://schema.org', '@type': 'CollectionPage', name: c ? c.name : 'All Products', url: seoForRoute(name,param).url, mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl('/#/product/' + p.id), name: p.name })) } });
+      setJsonLd('seo-product', { '@context': 'https://schema.org', '@type': 'CollectionPage', name: c ? c.name : 'All Products', url: seoForRoute(name,param).url, mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl('/product/' + p.id), name: p.name })) } });
     } else {
       setJsonLd('seo-product', null);
     }
   };
 
   const render = () => {
+    const { name, param } = parseRoute();
+    if (name === 'studio' || name === 'admin') return; // handled by admin.js
     clearInterval(state.heroTimer);
     closeCart();
     if (!searchOverlay().hidden) closeSearch();
     closeMenu();
-    const { name, param } = parseRoute();
     const app = $('#app');
     let html = '';
     if (name === 'home') { html = viewHome(); }
@@ -816,7 +820,7 @@
     if (action === 'menu') return toggleMenu();
     if (action === 'add') {
       e.preventDefault();
-      const q = id && location.hash.includes('/product/') ? Number($('#pdpQty')?.textContent || 1) : 1;
+      const q = id && parseRoute().name === 'product' ? Number($('#pdpQty')?.textContent || 1) : 1;
       return addToCart(id, q);
     }
     if (action === 'wish') { e.preventDefault(); return toggleWish(id); }
@@ -875,7 +879,8 @@
   });
 
   $('#scrim').addEventListener('click', closeCart);
-  window.addEventListener('hashchange', render);
+  window.addEventListener('popstate', render);
+  window.addEventListener('hashchange', () => { if (location.hash.startsWith('#/')) { history.replaceState(null,'', location.hash.slice(1)); } render(); });
   window.addEventListener('resize', positionSegThumb);
 
   window.addEventListener('scroll', () => {

@@ -1,9 +1,9 @@
-﻿User-agent: *
+User-agent: *
 Allow: /
 
-# Private / non-canonical utility routes
-Disallow: /#/wishlist
-Disallow: /#/studio
-Disallow: /#/admin
+# Private / non-indexable routes
+Disallow: /wishlist
+Disallow: /studio
+Disallow: /admin
 
 Sitemap: https://sanki-technologies.vercel.app/sitemap.xml
