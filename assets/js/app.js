@@ -62,7 +62,7 @@
   const cartSubtotal = () => cartItems().reduce((sum, p) => sum + p.price * p.qty, 0);
 
   /* ---------- small shared templates ---------- */
-  const artOf = (p) => `<img class="art-img" src="${p.image || `assets/img/products/${p.id}.jpg`}" data-art="${p.art || ''}" alt="${esc(p.name)}" loading="lazy" />`;
+  const artOf = (p) => `<img class="art-img" src="${p.image || `assets/img/products/${p.id}.jpg`}" data-art="${p.art || ''}" alt="${esc(p.name)}${p.spec ? ' - ' + esc(p.spec) : ''} in Nairobi Kenya" width="900" height="900" loading="lazy" decoding="async" />`;
   document.addEventListener('error', (e) => {
     const img = e.target;
     if (img.tagName === 'IMG' && img.classList.contains('art-img')) {
@@ -625,6 +625,103 @@
     return { name: parts[0] || 'home', param: parts[1] || null };
   };
 
+  const BASE_URL = 'https://sanki-technologies.vercel.app/';
+  const absUrl = (path) => BASE_URL.replace(/\/$/, '') + (path.startsWith('/') ? path : '/' + path);
+  const setMetaTag = (attr, key, value) => {
+    if (!value) return;
+    let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+    if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+    el.setAttribute('content', value);
+  };
+  const setLink = (rel, href, extra = {}) => {
+    let el = document.head.querySelector(`link[rel="${rel}"]${extra.type ? `[type="${extra.type}"]` : ''}`);
+    if (!el) { el = document.createElement('link'); el.setAttribute('rel', rel); document.head.appendChild(el); }
+    el.setAttribute('href', href);
+    Object.entries(extra).forEach(([k, v]) => el.setAttribute(k, v));
+  };
+  const setJsonLd = (id, data) => {
+    let el = document.getElementById(id);
+    if (!data) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('script'); el.id = id; el.type = 'application/ld+json'; document.head.appendChild(el); }
+    el.textContent = JSON.stringify(data);
+  };
+  const seoForRoute = (name, param) => {
+    const brand = 'Sanki Technologies';
+    const baseDesc = 'Shop genuine laptops, smartphones, audio and accessories in Nairobi, Kenya. Honest prices, M-Pesa payments, manufacturer warranty and fast local delivery.';
+    const home = { title: `${brand} | Premium Electronics in Nairobi, Kenya`, desc: baseDesc, url: absUrl('/'), image: absUrl('/assets/img/products/mbp14.jpg'), type: 'website', robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' };
+    if (name === 'home') return home;
+    if (name === 'shop') {
+      const c = param ? catById(param) : null;
+      if (param && !c) return { ...home, title: `Shop | ${brand}`, url: absUrl('/#/shop'), robots: 'noindex, follow' };
+      const label = c ? c.name : 'All Products';
+      const desc = c ? `Shop ${c.name.toLowerCase()} in Nairobi, Kenya at ${brand}. Genuine products, honest prices, M-Pesa payments and local warranty support.` : `Browse all electronics at ${brand} in Nairobi, Kenya. Laptops, smartphones, audio, accessories and more with M-Pesa and local warranty.`;
+      return { title: `${label} | ${brand} Nairobi`, desc, url: absUrl('/#/shop' + (c ? '/' + c.id : '')), image: home.image, type: 'website', robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' };
+    }
+    if (name === 'product') {
+      const p = byId(param);
+      if (!p) return { ...home, title: `Product not found | ${brand}`, url: absUrl('/#/shop'), robots: 'noindex, follow' };
+      return { title: `${p.name} ${p.spec ? '- ' + p.spec : ''} | ${brand}`, desc: `${p.name} (${p.spec || p.category}) at ${brand} Nairobi. Price ${money(p.price)}. Genuine product, manufacturer warranty, M-Pesa accepted, fast Kenya delivery.`, url: absUrl('/#/product/' + p.id), image: absUrl(p.image || '/assets/img/products/mbp14.jpg'), type: 'product', robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', product: p };
+    }
+    if (name === 'article') {
+      const a = (SITE.articles || []).find((x) => x.id === param);
+      if (!a) return { ...home, title: `Notes | ${brand}`, url: absUrl('/'), robots: 'noindex, follow' };
+      return { title: `${a.title} | ${brand}`, desc: a.excerpt || baseDesc, url: absUrl('/#/article/' + a.id), image: home.image, type: 'article', robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', article: a };
+    }
+    if (name === 'wishlist') return { title: `Wishlist | ${brand}`, desc: baseDesc, url: absUrl('/#/wishlist'), image: home.image, type: 'website', robots: 'noindex, follow' };
+    return { title: `Page not found | ${brand}`, desc: baseDesc, url: absUrl('/'), image: home.image, type: 'website', robots: 'noindex, follow' };
+  };
+  const applySeo = (name, param) => {
+    const seo = seoForRoute(name, param);
+    document.title = seo.title;
+    setMetaTag('name', 'description', seo.desc);
+    setMetaTag('name', 'robots', seo.robots);
+    setMetaTag('property', 'og:locale', 'en_KE');
+    setMetaTag('property', 'og:site_name', 'Sanki Technologies');
+    setMetaTag('property', 'og:type', seo.type === 'product' ? 'product' : (seo.type === 'article' ? 'article' : 'website'));
+    setMetaTag('property', 'og:title', seo.title);
+    setMetaTag('property', 'og:description', seo.desc);
+    setMetaTag('property', 'og:url', seo.url);
+    setMetaTag('property', 'og:image', seo.image);
+    setMetaTag('name', 'twitter:card', 'summary_large_image');
+    setMetaTag('name', 'twitter:title', seo.title);
+    setMetaTag('name', 'twitter:description', seo.desc);
+    setMetaTag('name', 'twitter:image', seo.image);
+    setLink('canonical', seo.url);
+
+    const crumbs = [{ '@type': 'ListItem', position: 1, name: 'Home', item: absUrl('/') }];
+    if (name === 'shop') {
+      crumbs.push({ '@type': 'ListItem', position: 2, name: 'Shop', item: absUrl('/#/shop') });
+      const c = param ? catById(param) : null;
+      if (c) crumbs.push({ '@type': 'ListItem', position: 3, name: c.name, item: absUrl('/#/shop/' + c.id) });
+    } else if (name === 'product' && seo.product) {
+      const p = seo.product;
+      const c = catById(p.category);
+      crumbs.push({ '@type': 'ListItem', position: 2, name: 'Shop', item: absUrl('/#/shop') });
+      if (c) crumbs.push({ '@type': 'ListItem', position: 3, name: c.name, item: absUrl('/#/shop/' + c.id) });
+      crumbs.push({ '@type': 'ListItem', position: crumbs.length + 1, name: p.name, item: absUrl('/#/product/' + p.id) });
+    } else if (name === 'article' && seo.article) {
+      crumbs.push({ '@type': 'ListItem', position: 2, name: 'Notes', item: absUrl('/') });
+      crumbs.push({ '@type': 'ListItem', position: 3, name: seo.article.title, item: absUrl('/#/article/' + seo.article.id) });
+    }
+    setJsonLd('seo-breadcrumbs', { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs });
+
+    if (name === 'product' && seo.product) {
+      const p = seo.product;
+      setJsonLd('seo-product', {
+        '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc || p.spec || p.name,
+        image: [absUrl(p.image || '/assets/img/products/mbp14.jpg')], sku: p.id,
+        brand: { '@type': 'Brand', name: p.brand || 'Sanki Technologies' }, category: (catById(p.category) || {}).name || p.category,
+        offers: { '@type': 'Offer', url: absUrl('/#/product/' + p.id), priceCurrency: 'KES', price: p.price, availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', seller: { '@id': 'https://sanki-technologies.vercel.app/#store' } }
+      });
+    } else if (name === 'shop') {
+      const c = param ? catById(param) : null;
+      const items = (c ? PRODUCTS.filter((p) => p.category === c.id) : PRODUCTS).slice(0, 24);
+      setJsonLd('seo-product', { '@context': 'https://schema.org', '@type': 'CollectionPage', name: c ? c.name : 'All Products', url: seoForRoute(name,param).url, mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl('/#/product/' + p.id), name: p.name })) } });
+    } else {
+      setJsonLd('seo-product', null);
+    }
+  };
+
   const render = () => {
     clearInterval(state.heroTimer);
     closeCart();
@@ -633,15 +730,14 @@
     const { name, param } = parseRoute();
     const app = $('#app');
     let html = '';
-    let title = 'Sanki Technologies — Premium electronics in Kenya';
-    if (name === 'home') { html = viewHome(); title = 'Sanki Technologies — Premium electronics in Kenya'; }
-    else if (name === 'shop') { html = viewShop(param); title = `${param ? catById(param)?.name ?? 'Shop' : 'All products'} — Sanki Technologies`; }
-    else if (name === 'product') { html = viewProduct(param); title = `${byId(param)?.name ?? 'Product'} — Sanki Technologies`; }
-    else if (name === 'wishlist') { html = viewWishlist(); title = 'Wishlist — Sanki Technologies'; }
-    else if (name === 'article') { html = viewArticle(param); title = `${(SITE.articles || []).find((a) => a.id === param)?.title ?? 'Notes'} \u2014 Sanki Technologies`; }
+    if (name === 'home') { html = viewHome(); }
+    else if (name === 'shop') { html = viewShop(param); }
+    else if (name === 'product') { html = viewProduct(param); }
+    else if (name === 'wishlist') { html = viewWishlist(); }
+    else if (name === 'article') { html = viewArticle(param); }
     else html = viewNotFound();
     app.innerHTML = `<div class="view-enter">${html}</div>`;
-    document.title = title;
+    applySeo(name, param);
     window.scrollTo(0, 0);
     observeReveals();
     positionSegThumb();

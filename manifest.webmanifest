@@ -1,0 +1,14 @@
+﻿{
+  "name": "Sanki Technologies",
+  "short_name": "Sanki",
+  "description": "Premium electronics in Nairobi, Kenya. Genuine laptops, smartphones, audio and accessories.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0A0A0B",
+  "lang": "en-KE",
+  "icons": [
+    { "src": "https://sanki-technologies.vercel.app/assets/img/products/mbp14.jpg", "sizes": "900x900", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
