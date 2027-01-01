@@ -62,7 +62,11 @@
   const cartSubtotal = () => cartItems().reduce((sum, p) => sum + p.price * p.qty, 0);
 
   /* ---------- small shared templates ---------- */
-  const artOf = (p) => `<img class="art-img" src="${p.image || `assets/img/products/${p.id}.jpg`}" data-art="${p.art || ''}" alt="${esc(p.name)}${p.spec ? ' - ' + esc(p.spec) : ''} in Nairobi Kenya" width="900" height="900" loading="lazy" decoding="async" />`;
+  const artOf = (p) => {
+    const src = p.image || `/assets/img/products/${p.id}.jpg`;
+    const webp = src.replace(/\.jpg(\?.*)?$/i, '.webp$1');
+    return `<picture><source srcset="${webp}" type="image/webp" /><img class="art-img" src="${src}" data-art="${p.art || ''}" alt="${esc(p.name)}${p.spec ? ' - ' + esc(p.spec) : ''} in Nairobi Kenya" width="900" height="900" loading="lazy" decoding="async" /></picture>`;
+  };
   document.addEventListener('error', (e) => {
     const img = e.target;
     if (img.tagName === 'IMG' && img.classList.contains('art-img')) {
